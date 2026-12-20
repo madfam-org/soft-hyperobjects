@@ -90,7 +90,7 @@ pip install "git+https://github.com/madfam-org/fashion-cabinet@main#subdirectory
 
 The keystone pin is `SPEC_PIN` in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — today
-`70fe8213` (hyperobjects-spec 0.15.0). Read it from there, never from memory.
+`3d7e5ca6` (hyperobjects-spec 0.25.0). Read it from there, never from memory.
 
 Three lanes, all on GitHub-hosted `ubuntu-24.04` (R116, ruled 2026-10-05:
 public repositories never run on the self-hosted ARC pool):

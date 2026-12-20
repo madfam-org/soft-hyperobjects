@@ -56,9 +56,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The keystone pin (hyperobjects-spec 0.15.0). Bumping it is a deliberate
+  # The keystone pin (hyperobjects-spec 0.25.0). Bumping it is a deliberate
   # act: it changes the bar every cartridge in this repository is held to.
-  SPEC_PIN: 70fe8213de20bc9a699b2bde2c32ee0b02a6d52d
+  SPEC_PIN: 3d7e5ca6e16f62cd55ca50760d870ec8d8178c58
 
 jobs:
   manifests:
