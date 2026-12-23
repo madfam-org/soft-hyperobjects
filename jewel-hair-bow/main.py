@@ -1,12 +1,14 @@
 """Jeweled hair bow foundation. Original flat construction study.
-Join bow ends into a loop, flatten, place the tails and wrap the centre. Jewel and hair clip attachment are placement tasks requiring separate solid findings.
+
+Join bow ends into a loop, flatten, place the tails and wrap the centre. Jewel and hair
+clip attachment are placement tasks requiring separate solid findings.
 """
+
+import fc
 
 SLUG = "jewel-hair-bow"
 DEFAULT_L = 120
 DEFAULT_W = 45
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("bow", L, W, sa=2)
@@ -92,7 +94,10 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Join bow ends into a loop, flatten, place the tails and wrap the centre. Jewel and hair clip attachment are placement tasks requiring separate solid findings.",
+    "construction": (
+        "Join bow ends into a loop, flatten, place the tails and wrap the centre. Jewel "
+        "and hair clip attachment are placement tasks requiring separate solid findings."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

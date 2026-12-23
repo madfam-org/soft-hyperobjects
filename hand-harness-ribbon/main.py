@@ -1,12 +1,14 @@
 """Hand ornament ribbon layout. Original flat construction study.
-Fit the wrist strip, dorsal bridge and finger loop independently before joining. The layout is three flat cuts; physical fit and all hand-attachment joins remain unverified.
+
+Fit the wrist strip, dorsal bridge and finger loop independently before joining. The
+layout is three flat cuts; physical fit and all hand-attachment joins remain unverified.
 """
+
+import fc
 
 SLUG = "hand-harness-ribbon"
 DEFAULT_L = 170
 DEFAULT_W = 10
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("wrist", L, W)
@@ -78,7 +80,11 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Fit the wrist strip, dorsal bridge and finger loop independently before joining. The layout is three flat cuts; physical fit and all hand-attachment joins remain unverified.",
+    "construction": (
+        "Fit the wrist strip, dorsal bridge and finger loop independently before joining."
+        " The layout is three flat cuts; physical fit and all hand-attachment joins "
+        "remain unverified."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

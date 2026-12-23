@@ -1,12 +1,15 @@
 """Pleated fan ornament. Original flat construction study.
-Alternate the eleven marked folds. Gather the lower edge and wrap with the separate binding. Fold marks describe construction; textile compression and attachment remain unverified.
+
+Alternate the eleven marked folds. Gather the lower edge and wrap with the separate
+binding. Fold marks describe construction; textile compression and attachment remain
+unverified.
 """
+
+import fc
 
 SLUG = "pleated-fan-ornament"
 DEFAULT_L = 120
 DEFAULT_W = 45
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +69,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("fan", L, W, marks=[[(L * i / 12, 0), (L * i / 12, W)] for i in range(1, 12)])
@@ -77,7 +80,11 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Alternate the eleven marked folds. Gather the lower edge and wrap with the separate binding. Fold marks describe construction; textile compression and attachment remain unverified.",
+    "construction": (
+        "Alternate the eleven marked folds. Gather the lower edge and wrap with the "
+        "separate binding. Fold marks describe construction; textile compression and "
+        "attachment remain unverified."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

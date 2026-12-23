@@ -1,12 +1,14 @@
 """Cord cover tube. Original flat construction study.
-Join the two long edges into a tube, turn and thread the selected cord. Width is finished seam-line width before forming; usable bore depends on material and seam bulk.
+
+Join the two long edges into a tube, turn and thread the selected cord. Width is
+finished seam-line width before forming; usable bore depends on material and seam bulk.
 """
+
+import fc
 
 SLUG = "cord-cover-tube"
 DEFAULT_L = 300
 DEFAULT_W = 16
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("cover", L, W, sa=2)
@@ -77,5 +79,9 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Join the two long edges into a tube, turn and thread the selected cord. Width is finished seam-line width before forming; usable bore depends on material and seam bulk.",
+    "construction": (
+        "Join the two long edges into a tube, turn and thread the selected cord. Width is"
+        " finished seam-line width before forming; usable bore depends on material and "
+        "seam bulk."
+    ),
 }

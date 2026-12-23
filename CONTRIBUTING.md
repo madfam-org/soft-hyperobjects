@@ -194,6 +194,14 @@ fc-spec check garment-manifest <slug>/project.json
 files is a usage error, never a pass. This is the same runner CI invokes — see
 [.github/workflows/ci.yml](./.github/workflows/ci.yml).
 
+CI also lints cartridge code, with the rules the platform applies when it takes a
+new version of the commons:
+
+```bash
+pip install ruff==0.17.8
+ruff check --config .github/ruff.toml .
+```
+
 Other contracts your object may touch:
 
 ```bash

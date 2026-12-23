@@ -1,12 +1,15 @@
 """Bead loom warp guide. Original flat construction study.
-This non-cutting guide locates eight warp threads and two working-length stations. Measure warp allowance separately. Beads and interlacing are not rendered or solver-verified.
+
+This non-cutting guide locates eight warp threads and two working-length stations.
+Measure warp allowance separately. Beads and interlacing are not rendered or solver-
+verified.
 """
+
+import fc
 
 SLUG = "bead-loom-warp-guide"
 DEFAULT_L = 180
 DEFAULT_W = 32
-
-import fc
 
 
 def PARAM(getter, default):
@@ -60,14 +63,17 @@ def poly(name, points, sa=0, qty=1, marks=None):
             "item": name,
             "qty": qty,
             "unit": "reference-guide",
-            "note": "Print or transfer as a positioning reference; do not cut textile from this guide",
+            "note": (
+                "Print or transfer as a positioning reference; do not cut textile from "
+                "this guide"
+            ),
         }
     )
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect(
@@ -87,5 +93,9 @@ result.metadata = {
     "warp_threads": 8,
     "working_length_mm": L * 0.8,
     "warp_cut_length_mm": None,
-    "construction": "This non-cutting guide locates eight warp threads and two working-length stations. Measure warp allowance separately. Beads and interlacing are not rendered or solver-verified.",
+    "construction": (
+        "This non-cutting guide locates eight warp threads and two working-length "
+        "stations. Measure warp allowance separately. Beads and interlacing are not "
+        "rendered or solver-verified."
+    ),
 }

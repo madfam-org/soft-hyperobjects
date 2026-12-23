@@ -1,12 +1,14 @@
 """Laced cuff blank. Original flat construction study.
-Cut the tapered cuff. Cross marks locate eight lacing holes; choose punch diameter against the actual lace. Edge distance and tear resistance need material tests.
+
+Cut the tapered cuff. Cross marks locate eight lacing holes; choose punch diameter
+against the actual lace. Edge distance and tear resistance need material tests.
 """
+
+import fc
 
 SLUG = "leather-laced-cuff"
 DEFAULT_L = 180
 DEFAULT_W = 40
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 poly(
@@ -94,5 +96,9 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut the tapered cuff. Cross marks locate eight lacing holes; choose punch diameter against the actual lace. Edge distance and tear resistance need material tests.",
+    "construction": (
+        "Cut the tapered cuff. Cross marks locate eight lacing holes; choose punch "
+        "diameter against the actual lace. Edge distance and tear resistance need "
+        "material tests."
+    ),
 }

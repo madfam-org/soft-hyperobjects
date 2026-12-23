@@ -1,12 +1,14 @@
 """Fabric link chain blank. Original flat construction study.
-Cut six equal strips. Thread each through the previous loop and join its short ends. The seam check verifies one repeated link; six cuts are explicit, not six hyperobjects.
+
+Cut six equal strips. Thread each through the previous loop and join its short ends. The
+seam check verifies one repeated link; six cuts are explicit, not six hyperobjects.
 """
+
+import fc
 
 SLUG = "fabric-link-chain"
 DEFAULT_L = 70
 DEFAULT_W = 16
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("link", L, W, sa=2, qty=6)
@@ -77,5 +79,9 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut six equal strips. Thread each through the previous loop and join its short ends. The seam check verifies one repeated link; six cuts are explicit, not six hyperobjects.",
+    "construction": (
+        "Cut six equal strips. Thread each through the previous loop and join its short "
+        "ends. The seam check verifies one repeated link; six cuts are explicit, not six "
+        "hyperobjects."
+    ),
 }

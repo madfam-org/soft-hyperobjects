@@ -132,6 +132,14 @@ jobs:
       - name: fc-spec check garment-manifest — every cartridge
         run: fc-spec check garment-manifest */project.json
 
+      # The platform lints cartridge code when it moves its commons pin. Without
+      # this step a cartridge can be green here and turn that pull request red,
+      # which is what 21 cartridges did on 2026-12-23. Same rules, pinned version.
+      - name: Lint every cartridge (ruff)
+        run: |
+          pip install --quiet ruff==0.17.8
+          ruff check --config .github/ruff.toml .
+
   # A job-level `if:` and a job `name:` cannot read `secrets`, so this probe
   # turns "is FC_PLATFORM_READ_TOKEN set?" into an output the `patterns` job
   # can name itself after. The token value is never printed.

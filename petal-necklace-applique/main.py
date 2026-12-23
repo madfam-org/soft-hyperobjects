@@ -1,12 +1,14 @@
 """Petal necklace appliqué. Original flat construction study.
-Cut five petals and one bridge. Align petal bases at bridge stations and attach by hand. The joins are placement operations, with stitch type and physical strength unresolved.
+
+Cut five petals and one bridge. Align petal bases at bridge stations and attach by hand.
+The joins are placement operations, with stitch type and physical strength unresolved.
 """
+
+import fc
 
 SLUG = "petal-necklace-applique"
 DEFAULT_L = 100
 DEFAULT_W = 50
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 poly(
@@ -94,7 +96,11 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut five petals and one bridge. Align petal bases at bridge stations and attach by hand. The joins are placement operations, with stitch type and physical strength unresolved.",
+    "construction": (
+        "Cut five petals and one bridge. Align petal bases at bridge stations and attach "
+        "by hand. The joins are placement operations, with stitch type and physical "
+        "strength unresolved."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

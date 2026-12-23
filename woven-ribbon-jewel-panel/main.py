@@ -99,9 +99,11 @@ for r in range(rows):
 
 pattern.bom = [
     {"item": "Finished-edge ribbon, warp", "qty": columns * warp_length, "unit": "mm_length",
-     "note": str(columns) + " strips x " + str(warp_length) + " mm, width " + str(ribbon_width) + " mm"},
+     "note": (str(columns) + " strips x " + str(warp_length) + " mm, width "
+              + str(ribbon_width) + " mm")},
     {"item": "Finished-edge ribbon, weft", "qty": rows * weft_length, "unit": "mm_length",
-     "note": str(rows) + " strips x " + str(weft_length) + " mm, width " + str(ribbon_width) + " mm"},
+     "note": (str(rows) + " strips x " + str(weft_length) + " mm, width "
+              + str(ribbon_width) + " mm")},
     {"item": "Non-fraying textile backing", "qty": weft_length * warp_length, "unit": "mm2",
      "note": "One backing rectangle; no automatic waste or purchasing allowance"},
 ]
@@ -116,15 +118,20 @@ pattern.metadata = {
                "crossing_count": rows * columns, "cut_ribbon_count": rows + columns},
     "crossings": crossings,
     "construction": [
-        "Cut the strip quantities on the templates from finished-edge ribbon. Cut one textile backing.",
+        ("Cut the strip quantities on the templates from finished-edge ribbon. "
+         "Cut one textile backing."),
         "Place warp strips vertically on the backing marks; tails extend beyond the marked panel.",
-        "Starting at the bottom, weave row 1 over column 1, under column 2; alternate every crossing.",
+        ("Starting at the bottom, weave row 1 over column 1, under column 2; "
+         "alternate every crossing."),
         "Reverse the starting order on every next row; consult the numbered crossing table.",
-        "Secure loose ends to the backing by hand tacks after sampling. No continuous sewn seam is claimed.",
+        ("Secure loose ends to the backing by hand tacks after sampling. "
+         "No continuous sewn seam is claimed."),
         "Check the sample and choose an independently validated attachment before wearing.",
     ],
-    "limits": ["Flat lengths exclude material-dependent weave take-up; tails are adjustable reserves, not a prediction.",
-               "No drape or friction solver, no tested tacks, no hardware attachment or wearable safety qualification.",
+    "limits": [("Flat lengths exclude material-dependent weave take-up; tails are adjustable "
+                "reserves, not a prediction."),
+               ("No drape or friction solver, no tested tacks, no hardware attachment or "
+                "wearable safety qualification."),
                "Subset exports retain the full-assembly BOM and crossing table."],
 }
 result = pattern

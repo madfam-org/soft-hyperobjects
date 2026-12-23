@@ -1,12 +1,14 @@
 """Gathered rosette strip. Original flat construction study.
-Finish the outer edge. Gather along the marked line and coil the strip, securing layers by hand. The flat pattern does not predict a finished rosette diameter.
+
+Finish the outer edge. Gather along the marked line and coil the strip, securing layers
+by hand. The flat pattern does not predict a finished rosette diameter.
 """
+
+import fc
 
 SLUG = "gathered-rosette-strip"
 DEFAULT_L = 260
 DEFAULT_W = 30
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 poly(
@@ -81,5 +83,8 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Finish the outer edge. Gather along the marked line and coil the strip, securing layers by hand. The flat pattern does not predict a finished rosette diameter.",
+    "construction": (
+        "Finish the outer edge. Gather along the marked line and coil the strip, securing"
+        " layers by hand. The flat pattern does not predict a finished rosette diameter."
+    ),
 }
