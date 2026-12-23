@@ -1,4 +1,4 @@
-"""Jewelled hair bow foundation. Original flat construction study.
+"""Jeweled hair bow foundation. Original flat construction study.
 Join bow ends into a loop, flatten, place the tails and wrap the centre. Jewel and hair clip attachment are placement tasks requiring separate solid findings.
 """
 
