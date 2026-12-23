@@ -7,7 +7,7 @@ arc-length stations. The foundation is cut; the route and stitches are transfer
 marks, never cutting lines. The orientation arrow can align nap or material
 direction. All dimensions are millimetres, in the native FC y-up drafting frame.
 
-This is an **unranked technique enabler** dedicated to jewellery construction. It
+This is an **unranked technique enabler** dedicated to jewelry construction. It
 is not a complete wearable closure or a garment and claims no ranked band slot.
 Use a separately designed, tested attachment to connect the finished panel to a
 pendant bail, cuff or garment. Surface couching stitches are not paired edge
@@ -51,7 +51,7 @@ Spanish, French and Portuguese couching terms and related cord objects.
 not reproduce that garment, motif or cultural claim. `cord-end-notion` drafts a
 cord cutting/tip guide; `drawcord-anchor` marks garment anchoring positions.
 Neither produces this ornamental foundation, route-length BOM and arc-spaced
-surface stitches. `jewelry-roll` stores jewellery rather than forming an ornament.
+surface stitches. `jewelry-roll` stores jewelry rather than forming an ornament.
 No existing dedicated cord-couching ornament cartridge was found.
 
 Geometry was drafted here from first principles. The waveform is an original
