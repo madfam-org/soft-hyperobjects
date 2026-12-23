@@ -96,7 +96,12 @@ result.metadata = {
                      "Cut the cord to the BOM length including two tail allowances.",
                      "Lay cord on the route; couch at each transverse station.",
                      "Turn both tails to the reverse and secure by a material-tested finish."],
-    "verification_scope": "Planar foundation and route only; surface stitches are not paired edge seams.",
-    "limits": "No closure, wear attachment, knot topology, drape, thread consumption, minimum bend radius or strength qualification.",
+    "verification_scope": (
+        "Planar foundation and route only; surface stitches are not paired edge seams."
+    ),
+    "limits": (
+        "No closure, wear attachment, knot topology, drape, thread consumption, minimum "
+        "bend radius or strength qualification."
+    ),
     "manufacturing_qualified": False,
 }

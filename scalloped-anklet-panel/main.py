@@ -1,13 +1,16 @@
 """Scalloped anklet panel. Original flat construction study.
-Cut the scalloped strip and finish its edge. End attachment and ankle fit require a separate closure and physical sample; no closure is modeled here.
+
+Cut the scalloped strip and finish its edge. End attachment and ankle fit require a
+separate closure and physical sample; no closure is modeled here.
 """
+
+import math
+
+import fc
 
 SLUG = "scalloped-anklet-panel"
 DEFAULT_L = 230
 DEFAULT_W = 25
-import math
-
-import fc
 
 
 def PARAM(getter, default):
@@ -67,8 +70,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 points = [(0, W), (L, W), (L, 0)]
@@ -84,5 +87,8 @@ result.metadata = {
     "scallop_pitch_mm": L / 10,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut the scalloped strip and finish its edge. End attachment and ankle fit require a separate closure and physical sample; no closure is modeled here.",
+    "construction": (
+        "Cut the scalloped strip and finish its edge. End attachment and ankle fit "
+        "require a separate closure and physical sample; no closure is modeled here."
+    ),
 }

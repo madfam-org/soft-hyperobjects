@@ -1,12 +1,14 @@
 """Padded bead cover. Original flat construction study.
-Join five matching sides, turn and stuff through the remaining opening, then close by hand. Finished shape and string attachment are not simulated.
+
+Join five matching sides, turn and stuff through the remaining opening, then close by
+hand. Finished shape and string attachment are not simulated.
 """
+
+import fc
 
 SLUG = "padded-bead-cover"
 DEFAULT_L = 36
 DEFAULT_W = 24
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 points = [
@@ -87,7 +89,10 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Join five matching sides, turn and stuff through the remaining opening, then close by hand. Finished shape and string attachment are not simulated.",
+    "construction": (
+        "Join five matching sides, turn and stuff through the remaining opening, then "
+        "close by hand. Finished shape and string attachment are not simulated."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

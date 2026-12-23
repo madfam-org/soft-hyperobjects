@@ -1,0 +1,14 @@
+# The Python lint bar for cartridges: the rules Fashion Cabinet's CI applies to this
+# repository when it moves its commons pin, so a cartridge that passes here cannot turn
+# that pull request red. Run it from the repository root:
+#
+#     ruff check --config .github/ruff.toml .
+#
+# It lives here, not at the root, so it never overrides a platform's own settings when
+# this repository is mounted there as a submodule.
+line-length = 100
+target-version = "py311"
+extend-exclude = [".github"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B"]

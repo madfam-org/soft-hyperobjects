@@ -1,12 +1,14 @@
 """Fringe bib foundation. Original flat construction study.
-Cut the shaped bib and finish the perimeter. Marked stations locate fringe attachment only; cut lengths and joins of separate fringe require their own design.
+
+Cut the shaped bib and finish the perimeter. Marked stations locate fringe attachment
+only; cut lengths and joins of separate fringe require their own design.
 """
+
+import fc
 
 SLUG = "fringe-bib-foundation"
 DEFAULT_L = 160
 DEFAULT_W = 65
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 poly(
@@ -89,5 +91,9 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut the shaped bib and finish the perimeter. Marked stations locate fringe attachment only; cut lengths and joins of separate fringe require their own design.",
+    "construction": (
+        "Cut the shaped bib and finish the perimeter. Marked stations locate fringe "
+        "attachment only; cut lengths and joins of separate fringe require their own "
+        "design."
+    ),
 }

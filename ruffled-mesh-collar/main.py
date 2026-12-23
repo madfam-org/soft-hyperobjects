@@ -1,12 +1,14 @@
 """Ruffled mesh collar strip. Original flat construction study.
-Gather the mesh along the marked line onto the shorter binding. The 2.22 gathering ratio is intentional; the gathered seam is a manual operation, not a matched-edge claim.
+
+Gather the mesh along the marked line onto the shorter binding. The 2.22 gathering ratio
+is intentional; the gathered seam is a manual operation, not a matched-edge claim.
 """
+
+import fc
 
 SLUG = "ruffled-mesh-collar"
 DEFAULT_L = 500
 DEFAULT_W = 70
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("mesh", L, W, marks=[[(0, W * 0.2), (L, W * 0.2)]])
@@ -77,7 +79,11 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Gather the mesh along the marked line onto the shorter binding. The 2.22 gathering ratio is intentional; the gathered seam is a manual operation, not a matched-edge claim.",
+    "construction": (
+        "Gather the mesh along the marked line onto the shorter binding. The 2.22 "
+        "gathering ratio is intentional; the gathered seam is a manual operation, not a "
+        "matched-edge claim."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

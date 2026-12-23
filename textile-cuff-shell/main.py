@@ -1,12 +1,14 @@
 """Textile cuff shell. Original flat construction study.
-Cut an outer and lining. Join three corresponding edges, turn through the fourth, then finish that opening. Closure and decorative attachments are separately specified.
+
+Cut an outer and lining. Join three corresponding edges, turn through the fourth, then
+finish that opening. Closure and decorative attachments are separately specified.
 """
+
+import fc
 
 SLUG = "textile-cuff-shell"
 DEFAULT_L = 180
 DEFAULT_W = 35
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("outer", L, W, sa=3)
@@ -79,7 +81,11 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut an outer and lining. Join three corresponding edges, turn through the fourth, then finish that opening. Closure and decorative attachments are separately specified.",
+    "construction": (
+        "Cut an outer and lining. Join three corresponding edges, turn through the "
+        "fourth, then finish that opening. Closure and decorative attachments are "
+        "separately specified."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.

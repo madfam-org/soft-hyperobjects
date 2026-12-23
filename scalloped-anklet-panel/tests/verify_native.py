@@ -82,7 +82,9 @@ with tempfile.TemporaryDirectory(prefix="native-scallop-review-") as temporary:
     bounds = {p["id"]: (p["min"], p["max"]) for p in manifest["parameters"]}
     cases = [defaults, defaults | manifest["presets"][0]["values"]]
     cases += [
-        {"length": l, "width": w} for l in bounds["length"] for w in bounds["width"]
+        {"length": length, "width": width}
+        for length in bounds["length"]
+        for width in bounds["width"]
     ]
     for params in cases:
         result = render(folder, params)

@@ -1,12 +1,15 @@
 """Felt cutwork pendant. Original flat construction study.
-Cut the outer outline and the marked triangular opening. The short upper mark locates the hanging hole; choose its diameter and reinforce against the actual suspension method.
+
+Cut the outer outline and the marked triangular opening. The short upper mark locates
+the hanging hole; choose its diameter and reinforce against the actual suspension
+method.
 """
+
+import fc
 
 SLUG = "felt-cutwork-pendant"
 DEFAULT_L = 60
 DEFAULT_W = 40
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +69,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 poly(
@@ -89,5 +92,9 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Cut the outer outline and the marked triangular opening. The short upper mark locates the hanging hole; choose its diameter and reinforce against the actual suspension method.",
+    "construction": (
+        "Cut the outer outline and the marked triangular opening. The short upper mark "
+        "locates the hanging hole; choose its diameter and reinforce against the actual "
+        "suspension method."
+    ),
 }

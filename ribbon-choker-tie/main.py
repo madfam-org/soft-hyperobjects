@@ -1,12 +1,14 @@
 """Ribbon tie choker. Original flat construction study.
-Join each tie base to one end of the neck band. Finish remaining edges. Fit and tie security need a physical sample; no safe tightness is inferred.
+
+Join each tie base to one end of the neck band. Finish remaining edges. Fit and tie
+security need a physical sample; no safe tightness is inferred.
 """
+
+import fc
 
 SLUG = "ribbon-choker-tie"
 DEFAULT_L = 350
 DEFAULT_W = 20
-
-import fc
 
 
 def PARAM(getter, default):
@@ -66,8 +68,8 @@ def poly(name, points, sa=0, qty=1, marks=None):
     return piece
 
 
-def rect(name, l, w, sa=0, qty=1, marks=None):
-    return poly(name, [(0, 0), (l, 0), (l, w), (0, w)], sa, qty, marks)
+def rect(name, dx, dy, sa=0, qty=1, marks=None):
+    return poly(name, [(0, 0), (dx, 0), (dx, dy), (0, dy)], sa, qty, marks)
 
 
 rect("band", L, W, sa=2)
@@ -80,7 +82,10 @@ result.metadata = {
     "width_mm": W,
     "making_qualified": False,
     "representation": "native flat pattern or construction guide",
-    "construction": "Join each tie base to one end of the neck band. Finish remaining edges. Fit and tie security need a physical sample; no safe tightness is inferred.",
+    "construction": (
+        "Join each tie base to one end of the neck band. Finish remaining edges. Fit and "
+        "tie security need a physical sample; no safe tightness is inferred."
+    ),
 }
 
 # Verify the complete construction before selecting a single-piece export.
