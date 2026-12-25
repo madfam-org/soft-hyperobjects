@@ -1,0 +1,61 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Circle Skirt"},
+ "parameters": {
+  "waist_girth": {"default": 760},
+  "skirt_length": {"default": 600},
+  "fullness": {"default": 1.0},
+  "band_height": {"default": 40}
+ },
+ "derived": [
+  {"id": "fullness_2", "expr": "max(0.5, min(fullness, 1))"},
+  {"id": "FULL_ANGLE", "expr": "6.283185307179586 * fullness_2"},
+  {"id": "waist_girth_2", "expr": "max(500, min(waist_girth, 1400))"},
+  {"id": "r_in", "expr": "waist_girth_2 / FULL_ANGLE"},
+  {"id": "skirt_length_2", "expr": "max(250, min(skirt_length, 1100))"},
+  {"id": "r_out", "expr": "r_in + skirt_length_2"},
+  {"id": "QUARTER", "expr": "FULL_ANGLE / 4"},
+  {"id": "band_len", "expr": "waist_girth_2 + 40"},
+  {"id": "band_height_2", "expr": "max(20, min(band_height, 90))"},
+  {"id": "h_2", "expr": "band_height_2 * 2"}
+ ],
+ "nodes": [
+  {"id": "skirt_corner", "type": "point", "params": {"x": {"expr": "r_in"}, "y": 0}, "meta": {"label": {"en": "Skirt: corner", "es": "Falda: esquina"}}},
+  {"id": "skirt_corner_2", "type": "point", "params": {"x": {"expr": "r_out"}, "y": 0}, "meta": {"label": {"en": "Skirt: corner 2", "es": "Falda: esquina 2"}}},
+  {"id": "skirt_center", "type": "line", "inputs": {"from": "skirt_corner", "to": "skirt_corner_2"}, "params": {"name": "center"}, "meta": {"label": {"en": "Skirt: centre", "es": "Falda: centro"}}},
+  {"id": "skirt_corner_3", "type": "point", "params": {"x": {"expr": "r_out * cos(QUARTER * 24 / 24)"}, "y": {"expr": "r_out * sin(QUARTER * 24 / 24)"}}, "meta": {"label": {"en": "Skirt: corner 3", "es": "Falda: esquina 3"}}},
+  {"id": "skirt_hem", "type": "path", "inputs": {"from": "skirt_corner_2", "to": "skirt_corner_3"}, "params": {"name": "hem", "steps": [["each", 24, ["line", {"expr": "r_out * cos(QUARTER * (24 - (23 - k)) / 24)"}, {"expr": "r_out * sin(QUARTER * (24 - (23 - k)) / 24)"}]]]}, "meta": {"label": {"en": "Skirt: hem", "es": "Falda: dobladillo"}}},
+  {"id": "skirt_corner_4", "type": "point", "params": {"x": {"expr": "r_in * cos(QUARTER * 24 / 24)"}, "y": {"expr": "r_in * sin(QUARTER * 24 / 24)"}}, "meta": {"label": {"en": "Skirt: corner 4", "es": "Falda: esquina 4"}}},
+  {"id": "skirt_side", "type": "line", "inputs": {"from": "skirt_corner_3", "to": "skirt_corner_4"}, "params": {"name": "side"}, "meta": {"label": {"en": "Skirt: side edge", "es": "Falda: borde lateral"}}},
+  {"id": "skirt_waist", "type": "path", "inputs": {"from": "skirt_corner_4", "to": "skirt_corner"}, "params": {"name": "waist", "steps": [["each", 24, ["line", {"expr": "r_in * cos(QUARTER * (23 - k) / 24)"}, {"expr": "r_in * sin(QUARTER * (23 - k) / 24)"}]]]}, "meta": {"label": {"en": "Skirt: waist", "es": "Falda: cintura"}}},
+  {"id": "skirt", "type": "piece", "inputs": {"edge_1": "skirt_center", "edge_2": "skirt_hem", "edge_3": "skirt_side", "edge_4": "skirt_waist"}, "params": {"name": "skirt", "label": "Skirt (quarter circle)"}, "meta": {"label": {"en": "Skirt: outline", "es": "Falda: contorno"}}},
+  {"id": "skirt_allowance", "type": "seam_allowance", "inputs": {"piece": "skirt"}, "params": {"width": 12, "edges": [["hem", 15]]}, "meta": {"label": {"en": "Skirt: seam allowance", "es": "Falda: margen de costura"}}},
+  {"id": "skirt_notches", "type": "notches", "inputs": {"piece": "skirt_allowance"}, "params": {"marks": [["waist", 1, "centre front"], ["waist", 0, "side"]]}, "meta": {"label": {"en": "Skirt: notches", "es": "Falda: piquetes"}}},
+  {"id": "skirt_grain", "type": "grain_line", "inputs": {"piece": "skirt_notches"}, "params": {"start": [{"expr": "r_in + 20"}, 8], "end": [{"expr": "r_out - 20"}, 8]}, "meta": {"label": {"en": "Skirt: grain line", "es": "Falda: hilo de la tela"}}},
+  {"id": "skirt_cut", "type": "cut", "inputs": {"piece": "skirt_grain"}, "params": {"quantity": 1, "on_fold": true, "fold_edge": "center", "mirror": true}, "meta": {"label": {"en": "Skirt: how it is cut", "es": "Falda: cómo se corta"}}},
+  {"id": "waistband_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Waistband: corner", "es": "Pretina: esquina"}}},
+  {"id": "waistband_corner_2", "type": "point", "params": {"x": {"expr": "band_len"}, "y": 0}, "meta": {"label": {"en": "Waistband: corner 2", "es": "Pretina: esquina 2"}}},
+  {"id": "waistband_attach", "type": "line", "inputs": {"from": "waistband_corner", "to": "waistband_corner_2"}, "params": {"name": "attach"}, "meta": {"label": {"en": "Waistband: join", "es": "Pretina: unión"}}},
+  {"id": "waistband_corner_3", "type": "point", "params": {"x": {"expr": "band_len"}, "y": {"expr": "h_2"}}, "meta": {"label": {"en": "Waistband: corner 3", "es": "Pretina: esquina 3"}}},
+  {"id": "waistband_end_b", "type": "line", "inputs": {"from": "waistband_corner_2", "to": "waistband_corner_3"}, "params": {"name": "end_b"}, "meta": {"label": {"en": "Waistband: end B", "es": "Pretina: extremo B"}}},
+  {"id": "waistband_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "h_2"}}, "meta": {"label": {"en": "Waistband: corner 4", "es": "Pretina: esquina 4"}}},
+  {"id": "waistband_fold", "type": "line", "inputs": {"from": "waistband_corner_3", "to": "waistband_corner_4"}, "params": {"name": "fold"}, "meta": {"label": {"en": "Waistband: fold", "es": "Pretina: doblez"}}},
+  {"id": "waistband_end_a", "type": "line", "inputs": {"from": "waistband_corner_4", "to": "waistband_corner"}, "params": {"name": "end_a"}, "meta": {"label": {"en": "Waistband: end A", "es": "Pretina: extremo A"}}},
+  {"id": "waistband", "type": "piece", "inputs": {"edge_1": "waistband_attach", "edge_2": "waistband_end_b", "edge_3": "waistband_fold", "edge_4": "waistband_end_a"}, "params": {"name": "waistband", "label": "Waistband"}, "meta": {"label": {"en": "Waistband: outline", "es": "Pretina: contorno"}}},
+  {"id": "waistband_allowance", "type": "seam_allowance", "inputs": {"piece": "waistband"}, "params": {"width": 12}, "meta": {"label": {"en": "Waistband: seam allowance", "es": "Pretina: margen de costura"}}},
+  {"id": "waistband_notches", "type": "notches", "inputs": {"piece": "waistband_allowance"}, "params": {"marks": [["attach", 0.5, "centre back"], ["attach", 0.25, "quarter"], ["attach", 0.75, "quarter"]]}, "meta": {"label": {"en": "Waistband: notches", "es": "Pretina: piquetes"}}},
+  {"id": "waistband_grain", "type": "grain_line", "inputs": {"piece": "waistband_notches"}, "params": {"start": [{"expr": "band_len * 0.2"}, {"expr": "h_2 / 2"}], "end": [{"expr": "band_len * 0.8"}, {"expr": "h_2 / 2"}]}, "meta": {"label": {"en": "Waistband: grain line", "es": "Pretina: hilo de la tela"}}},
+  {"id": "waistband_area", "type": "area", "inputs": {"piece": "waistband"}, "meta": {"label": {"en": "Waistband: area", "es": "Pretina: área"}}},
+  {"id": "skirt_area", "type": "area", "inputs": {"piece": "skirt"}, "meta": {"label": {"en": "Skirt: area", "es": "Falda: área"}}},
+  {"id": "total_area", "type": "value", "inputs": {"a": "waistband_area", "b": "skirt_area"}, "params": {"value": {"expr": "b * 2 + a"}}, "meta": {"label": {"en": "Total area", "es": "Área total"}}},
+  {"id": "marker_len", "type": "value", "inputs": {"a": "total_area"}, "params": {"value": {"expr": "a / 899"}}, "meta": {"label": {"en": "Marker length", "es": "Largo de trazo"}}},
+  {"id": "materials", "type": "materials", "inputs": {"a": "marker_len"}, "params": {"lines": [["drapey woven (crepe, cotton-sateen, light denim)", ["whole", {"expr": "round(a / 10) * 10"}], "mm_length", "≈ at 1450 mm width, 62% marker; circular pieces nest loosely — expect waste."], ["invisible side zip", 1, "pc", "the skirt closes at a side seam with an invisible zip."], ["waistband interfacing", 1, "as needed", "stabilises the fitted band."], ["all-purpose thread", 1, "spool", "a narrow rolled or bias-faced hem suits the circular edge."]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "circle-skirt", "entries": [[["fc200_rank"], 178], [["family"], "skirts"], [["fabric_hint"], "crepe-sateen"], [["silhouette_note"], "A circle skirt cut as an annulus: the waist arc is solved so its inner radius = waist / (2*pi*fullness); the hem is a full (or part) circle that falls in even waves with no gathers. Volume is pure geometry."], [["solved", "r_in_mm"], ["round", {"expr": "r_in"}, 1]], [["solved", "r_out_mm"], ["round", {"expr": "r_out"}, 1]], [["solved", "fullness"], {"expr": "fullness_2"}], [["solved", "waist_girth_mm"], ["round", {"expr": "waist_girth_2"}, 1]]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "skirt": "skirt_cut",
+  "waistband": "waistband_grain"
+ }
+}

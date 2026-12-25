@@ -1,0 +1,38 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Bead loom warp guide"},
+ "parameters": {
+  "length": {"default": 180},
+  "width": {"default": 32}
+ },
+ "derived": [
+  {"id": "xmax", "expr": "max(0, length, 0)"},
+  {"id": "span", "expr": "xmax * 0.1"},
+  {"id": "gx", "expr": "xmax / 2"},
+  {"id": "ymax", "expr": "max(0, width)"},
+  {"id": "gy", "expr": "ymax / 2"}
+ ],
+ "nodes": [
+  {"id": "guide_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Bead loom warp guide: corner", "es": "Guía de urdimbre para cuentas: esquina"}}},
+  {"id": "guide_corner_2", "type": "point", "params": {"x": {"expr": "length"}, "y": 0}, "meta": {"label": {"en": "Bead loom warp guide: corner 2", "es": "Guía de urdimbre para cuentas: esquina 2"}}},
+  {"id": "guide_e0", "type": "line", "inputs": {"from": "guide_corner", "to": "guide_corner_2"}, "params": {"name": "e0"}, "meta": {"label": {"en": "Bead loom warp guide: line", "es": "Guía de urdimbre para cuentas: línea"}}},
+  {"id": "guide_corner_3", "type": "point", "params": {"x": {"expr": "length"}, "y": {"expr": "width"}}, "meta": {"label": {"en": "Bead loom warp guide: corner 3", "es": "Guía de urdimbre para cuentas: esquina 3"}}},
+  {"id": "guide_e1", "type": "line", "inputs": {"from": "guide_corner_2", "to": "guide_corner_3"}, "params": {"name": "e1"}, "meta": {"label": {"en": "Bead loom warp guide: line 2", "es": "Guía de urdimbre para cuentas: línea 2"}}},
+  {"id": "guide_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "width"}}, "meta": {"label": {"en": "Bead loom warp guide: corner 4", "es": "Guía de urdimbre para cuentas: esquina 4"}}},
+  {"id": "guide_e2", "type": "line", "inputs": {"from": "guide_corner_3", "to": "guide_corner_4"}, "params": {"name": "e2"}, "meta": {"label": {"en": "Bead loom warp guide: line 3", "es": "Guía de urdimbre para cuentas: línea 3"}}},
+  {"id": "guide_e3", "type": "line", "inputs": {"from": "guide_corner_4", "to": "guide_corner"}, "params": {"name": "e3"}, "meta": {"label": {"en": "Bead loom warp guide: line 4", "es": "Guía de urdimbre para cuentas: línea 4"}}},
+  {"id": "guide", "type": "piece", "inputs": {"edge_1": "guide_e0", "edge_2": "guide_e1", "edge_3": "guide_e2", "edge_4": "guide_e3"}, "params": {"name": "guide", "label": "guide"}, "meta": {"label": {"en": "Bead loom warp guide: outline", "es": "Guía de urdimbre para cuentas: contorno"}}},
+  {"id": "guide_allowance", "type": "seam_allowance", "inputs": {"piece": "guide"}, "params": {"width": 0}, "meta": {"label": {"en": "Bead loom warp guide: seam allowance", "es": "Guía de urdimbre para cuentas: margen de costura"}}},
+  {"id": "guide_grain", "type": "grain_line", "inputs": {"piece": "guide_allowance"}, "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "meta": {"label": {"en": "Bead loom warp guide: grain line", "es": "Guía de urdimbre para cuentas: hilo de la tela"}}},
+  {"id": "guide_marking", "type": "marking", "inputs": {"piece": "guide_grain"}, "params": {"label": ["mark-", [{"expr": "i"}, "whole"]], "kind": "marking", "points": [[0, {"expr": "width * (1 + i) / 9"}], [{"expr": "length"}, {"expr": "width * (1 + i) / 9"}]], "copies": 8}, "meta": {"label": {"en": "Bead loom warp guide: mark", "es": "Guía de urdimbre para cuentas: marca"}}},
+  {"id": "guide_marking_2", "type": "marking", "inputs": {"piece": "guide_marking"}, "params": {"label": ["mark-", [{"expr": "8"}, "whole"]], "kind": "marking", "points": [[{"expr": "length * 0.1"}, 0], [{"expr": "length * 0.1"}, {"expr": "width"}]]}, "meta": {"label": {"en": "Bead loom warp guide: mark 2", "es": "Guía de urdimbre para cuentas: marca 2"}}},
+  {"id": "guide_marking_3", "type": "marking", "inputs": {"piece": "guide_marking_2"}, "params": {"label": ["mark-", [{"expr": "9"}, "whole"]], "kind": "marking", "points": [[{"expr": "length * 0.9"}, 0], [{"expr": "length * 0.9"}, {"expr": "width"}]]}, "meta": {"label": {"en": "Bead loom warp guide: mark 3", "es": "Guía de urdimbre para cuentas: marca 3"}}},
+  {"id": "materials", "type": "materials", "params": {"lines": [["guide", 1, "reference-guide", "Print or transfer as a positioning reference; do not cut textile from this guide"]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "bead-loom-warp-guide", "entries": [[["length_mm"], {"expr": "length"}], [["width_mm"], {"expr": "width"}], [["making_qualified"], false], [["representation"], "non-cutting positioning guide"], [["output_role"], "reference-guide"], [["material_cutting_required"], false], [["warp_threads"], 8], [["working_length_mm"], {"expr": "length * 0.8"}], [["warp_cut_length_mm"], null], [["construction"], "This non-cutting guide locates eight warp threads and two working-length stations. Measure warp allowance separately. Beads and interlacing are not rendered or solver-verified."]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "guide": "guide_marking_3"
+ }
+}

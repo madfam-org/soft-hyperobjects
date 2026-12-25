@@ -1,0 +1,37 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Three-strip braid blank"},
+ "parameters": {
+  "length": {"default": 240},
+  "width": {"default": 30}
+ },
+ "derived": [
+  {"id": "xmax", "expr": "max(0, length, 0)"},
+  {"id": "span", "expr": "xmax * 0.1"},
+  {"id": "gx", "expr": "xmax / 2"},
+  {"id": "ymax", "expr": "max(0, width)"},
+  {"id": "gy", "expr": "ymax / 2"}
+ ],
+ "nodes": [
+  {"id": "blank_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Three-strip braid blank: corner", "es": "Plantilla de trenza de tres tiras: esquina"}}},
+  {"id": "blank_corner_2", "type": "point", "params": {"x": {"expr": "length"}, "y": 0}, "meta": {"label": {"en": "Three-strip braid blank: corner 2", "es": "Plantilla de trenza de tres tiras: esquina 2"}}},
+  {"id": "blank_e0", "type": "line", "inputs": {"from": "blank_corner", "to": "blank_corner_2"}, "params": {"name": "e0"}, "meta": {"label": {"en": "Three-strip braid blank: line", "es": "Plantilla de trenza de tres tiras: línea"}}},
+  {"id": "blank_corner_3", "type": "point", "params": {"x": {"expr": "length"}, "y": {"expr": "width"}}, "meta": {"label": {"en": "Three-strip braid blank: corner 3", "es": "Plantilla de trenza de tres tiras: esquina 3"}}},
+  {"id": "blank_e1", "type": "line", "inputs": {"from": "blank_corner_2", "to": "blank_corner_3"}, "params": {"name": "e1"}, "meta": {"label": {"en": "Three-strip braid blank: line 2", "es": "Plantilla de trenza de tres tiras: línea 2"}}},
+  {"id": "blank_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "width"}}, "meta": {"label": {"en": "Three-strip braid blank: corner 4", "es": "Plantilla de trenza de tres tiras: esquina 4"}}},
+  {"id": "blank_e2", "type": "line", "inputs": {"from": "blank_corner_3", "to": "blank_corner_4"}, "params": {"name": "e2"}, "meta": {"label": {"en": "Three-strip braid blank: line 3", "es": "Plantilla de trenza de tres tiras: línea 3"}}},
+  {"id": "blank_e3", "type": "line", "inputs": {"from": "blank_corner_4", "to": "blank_corner"}, "params": {"name": "e3"}, "meta": {"label": {"en": "Three-strip braid blank: line 4", "es": "Plantilla de trenza de tres tiras: línea 4"}}},
+  {"id": "blank", "type": "piece", "inputs": {"edge_1": "blank_e0", "edge_2": "blank_e1", "edge_3": "blank_e2", "edge_4": "blank_e3"}, "params": {"name": "blank", "label": "blank"}, "meta": {"label": {"en": "Three-strip braid blank: outline", "es": "Plantilla de trenza de tres tiras: contorno"}}},
+  {"id": "blank_allowance", "type": "seam_allowance", "inputs": {"piece": "blank"}, "params": {"width": 0}, "meta": {"label": {"en": "Three-strip braid blank: seam allowance", "es": "Plantilla de trenza de tres tiras: margen de costura"}}},
+  {"id": "blank_grain", "type": "grain_line", "inputs": {"piece": "blank_allowance"}, "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "meta": {"label": {"en": "Three-strip braid blank: grain line", "es": "Plantilla de trenza de tres tiras: hilo de la tela"}}},
+  {"id": "blank_mark_0", "type": "marking", "inputs": {"piece": "blank_grain"}, "params": {"label": "mark-0", "kind": "marking", "points": [[{"expr": "length * 0.08"}, {"expr": "width / 3"}], [{"expr": "length"}, {"expr": "width / 3"}]]}, "meta": {"label": {"en": "Three-strip braid blank: mark", "es": "Plantilla de trenza de tres tiras: marca"}}},
+  {"id": "blank_mark_1", "type": "marking", "inputs": {"piece": "blank_mark_0"}, "params": {"label": "mark-1", "kind": "marking", "points": [[{"expr": "length * 0.08"}, {"expr": "2 * width / 3"}], [{"expr": "length"}, {"expr": "2 * width / 3"}]]}, "meta": {"label": {"en": "Three-strip braid blank: mark 2", "es": "Plantilla de trenza de tres tiras: marca 2"}}},
+  {"id": "materials", "type": "materials", "params": {"lines": [["blank", 1, "count", "Cut in selected textile; physical making unqualified"]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "braid-strip-blank", "entries": [[["length_mm"], {"expr": "length"}], [["width_mm"], {"expr": "width"}], [["making_qualified"], false], [["representation"], "native flat pattern or construction guide"], [["construction"], "Cut the two marked longitudinal slits, preserving the common head. Braid three strips below the head. This blank does not solve the shortened finished length or termination."]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "blank": "blank_mark_1"
+ }
+}

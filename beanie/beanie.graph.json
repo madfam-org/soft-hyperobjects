@@ -1,0 +1,47 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Beanie"},
+ "parameters": {
+  "head_girth": {"default": 570},
+  "beanie_height": {"default": 240},
+  "brim_fold": {"default": 60},
+  "neg_ease": {"default": 40}
+ },
+ "derived": [
+  {"id": "neg_ease_2", "expr": "max(0, min(neg_ease, 100))"},
+  {"id": "head_girth_2", "expr": "max(440, min(head_girth, 660))"},
+  {"id": "HALF", "expr": "(head_girth_2 - neg_ease_2) / 2"},
+  {"id": "brim_fold_2", "expr": "max(0, min(brim_fold, 140))"},
+  {"id": "beanie_height_2", "expr": "max(160, min(beanie_height, 360))"},
+  {"id": "H", "expr": "beanie_height_2 + brim_fold_2"},
+  {"id": "step", "expr": "H - 20"}
+ ],
+ "nodes": [
+  {"id": "panel_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Beanie panel: corner", "es": "Panel de gorro: esquina"}}},
+  {"id": "panel_corner_2", "type": "point", "params": {"x": {"expr": "HALF"}, "y": 0}, "meta": {"label": {"en": "Beanie panel: corner 2", "es": "Panel de gorro: esquina 2"}}},
+  {"id": "panel_brim", "type": "line", "inputs": {"from": "panel_corner", "to": "panel_corner_2"}, "params": {"name": "brim"}, "meta": {"label": {"en": "Beanie panel: brim", "es": "Panel de gorro: ala"}}},
+  {"id": "panel_corner_3", "type": "point", "params": {"x": {"expr": "HALF"}, "y": {"expr": "H"}}, "meta": {"label": {"en": "Beanie panel: corner 3", "es": "Panel de gorro: esquina 3"}}},
+  {"id": "panel_join", "type": "line", "inputs": {"from": "panel_corner_2", "to": "panel_corner_3"}, "params": {"name": "join"}, "meta": {"label": {"en": "Beanie panel: join", "es": "Panel de gorro: unión"}}},
+  {"id": "panel_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "H"}}, "meta": {"label": {"en": "Beanie panel: corner 4", "es": "Panel de gorro: esquina 4"}}},
+  {"id": "panel_crown", "type": "line", "inputs": {"from": "panel_corner_3", "to": "panel_corner_4"}, "params": {"name": "crown"}, "meta": {"label": {"en": "Beanie panel: crown", "es": "Panel de gorro: copa"}}},
+  {"id": "panel_center_back", "type": "line", "inputs": {"from": "panel_corner_4", "to": "panel_corner"}, "params": {"name": "center_back"}, "meta": {"label": {"en": "Beanie panel: centre back", "es": "Panel de gorro: centro trasero"}}},
+  {"id": "panel", "type": "piece", "inputs": {"edge_1": "panel_brim", "edge_2": "panel_join", "edge_3": "panel_crown", "edge_4": "panel_center_back"}, "params": {"name": "panel", "label": "Beanie panel"}, "meta": {"label": {"en": "Beanie panel: outline", "es": "Panel de gorro: contorno"}}},
+  {"id": "panel_allowance", "type": "seam_allowance", "inputs": {"piece": "panel"}, "params": {"width": 10}, "meta": {"label": {"en": "Beanie panel: seam allowance", "es": "Panel de gorro: margen de costura"}}},
+  {"id": "panel_notches", "type": "notches", "inputs": {"piece": "panel_allowance"}, "params": {"marks": [["crown", 0, "join"], ["brim", 1, "join"]]}, "meta": {"label": {"en": "Beanie panel: notches", "es": "Panel de gorro: piquetes"}}},
+  {"id": "panel_grain", "type": "grain_line", "inputs": {"piece": "panel_notches"}, "params": {"start": [{"expr": "HALF * 0.5"}, 20], "end": [{"expr": "HALF * 0.5"}, {"expr": "step"}]}, "meta": {"label": {"en": "Beanie panel: grain line", "es": "Panel de gorro: hilo de la tela"}}},
+  {"id": "panel_brim_fold", "type": "marking", "inputs": {"piece": "panel_grain"}, "params": {"label": "brim-fold", "kind": "fold", "points": [[0, {"expr": "brim_fold_2"}], [{"expr": "HALF"}, {"expr": "brim_fold_2"}]]}, "meta": {"label": {"en": "Beanie panel: brim fold", "es": "Panel de gorro: doblez de ala"}}},
+  {"id": "panel_crown_gather", "type": "marking", "inputs": {"piece": "panel_brim_fold"}, "params": {"label": "crown-gather", "kind": "marking", "points": [[0, {"expr": "step"}], [{"expr": "HALF"}, {"expr": "step"}]]}, "meta": {"label": {"en": "Beanie panel: crown gather", "es": "Panel de gorro: frunce de copa"}}},
+  {"id": "panel_cut", "type": "cut", "inputs": {"piece": "panel_crown_gather"}, "params": {"quantity": 1, "on_fold": true, "fold_edge": "center_back", "mirror": true}, "meta": {"label": {"en": "Beanie panel: how it is cut", "es": "Panel de gorro: cómo se corta"}}},
+  {"id": "sew_panel_join", "type": "seam", "inputs": {"this_1": "panel_join", "that_1": "panel_center_back"}, "params": {"tolerance": 1}, "meta": {"label": {"en": "Seam: Beanie panel, join with Beanie panel, centre back", "es": "Costura: Panel de gorro, unión con Panel de gorro, centro trasero"}}},
+  {"id": "panel_area", "type": "area", "inputs": {"piece": "panel"}, "meta": {"label": {"en": "Beanie panel: area", "es": "Panel de gorro: área"}}},
+  {"id": "total_area", "type": "value", "inputs": {"a": "panel_area"}, "params": {"value": {"expr": "a * 2"}}, "meta": {"label": {"en": "Total area", "es": "Área total"}}},
+  {"id": "marker_len", "type": "value", "inputs": {"a": "total_area"}, "params": {"value": {"expr": "a / 1312"}}, "meta": {"label": {"en": "Marker length", "es": "Largo de trazo"}}},
+  {"id": "materials", "type": "materials", "inputs": {"a": "marker_len"}, "params": {"lines": [["rib knit or stretch jersey", ["whole", {"expr": "round(a / 10) * 10"}], "mm_length", "≈ at 1600 mm width, 82% marker; negative ease means it MUST stretch to grip."], ["ballpoint / stretch thread", 1, "spool", "one back seam; gather or dart the crown closed; fold the ribbed brim."]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "beanie", "entries": [[["fc200_rank"], 191], [["family"], "accessories"], [["fabric_hint"], "punto-rib"], [["silhouette_note"], "A knit stretch cap: one panel seamed up the back, gathered closed at the crown, with a folded ribbed brim. Cut with negative ease so it hugs the head; the back seam is a balanced self-seam."], [["solved", "flat_half_mm"], ["round", {"expr": "HALF"}, 1]], [["solved", "neg_ease_mm"], ["round", {"expr": "neg_ease_2"}, 1]]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "panel": "panel_cut"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Cord cover tube"},
+ "parameters": {
+  "length": {"default": 300},
+  "width": {"default": 16}
+ },
+ "derived": [
+  {"id": "xmax", "expr": "max(0, length, 0)"},
+  {"id": "span", "expr": "xmax * 0.1"},
+  {"id": "gx", "expr": "xmax / 2"},
+  {"id": "ymax", "expr": "max(0, width)"},
+  {"id": "gy", "expr": "ymax / 2"}
+ ],
+ "nodes": [
+  {"id": "cover_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Cord cover tube: corner", "es": "Funda tubular para cordón: esquina"}}},
+  {"id": "cover_corner_2", "type": "point", "params": {"x": {"expr": "length"}, "y": 0}, "meta": {"label": {"en": "Cord cover tube: corner 2", "es": "Funda tubular para cordón: esquina 2"}}},
+  {"id": "cover_e0", "type": "line", "inputs": {"from": "cover_corner", "to": "cover_corner_2"}, "params": {"name": "e0"}, "meta": {"label": {"en": "Cord cover tube: line", "es": "Funda tubular para cordón: línea"}}},
+  {"id": "cover_corner_3", "type": "point", "params": {"x": {"expr": "length"}, "y": {"expr": "width"}}, "meta": {"label": {"en": "Cord cover tube: corner 3", "es": "Funda tubular para cordón: esquina 3"}}},
+  {"id": "cover_e1", "type": "line", "inputs": {"from": "cover_corner_2", "to": "cover_corner_3"}, "params": {"name": "e1"}, "meta": {"label": {"en": "Cord cover tube: line 2", "es": "Funda tubular para cordón: línea 2"}}},
+  {"id": "cover_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "width"}}, "meta": {"label": {"en": "Cord cover tube: corner 4", "es": "Funda tubular para cordón: esquina 4"}}},
+  {"id": "cover_e2", "type": "line", "inputs": {"from": "cover_corner_3", "to": "cover_corner_4"}, "params": {"name": "e2"}, "meta": {"label": {"en": "Cord cover tube: line 3", "es": "Funda tubular para cordón: línea 3"}}},
+  {"id": "cover_e3", "type": "line", "inputs": {"from": "cover_corner_4", "to": "cover_corner"}, "params": {"name": "e3"}, "meta": {"label": {"en": "Cord cover tube: line 4", "es": "Funda tubular para cordón: línea 4"}}},
+  {"id": "cover", "type": "piece", "inputs": {"edge_1": "cover_e0", "edge_2": "cover_e1", "edge_3": "cover_e2", "edge_4": "cover_e3"}, "params": {"name": "cover", "label": "cover"}, "meta": {"label": {"en": "Cord cover tube: outline", "es": "Funda tubular para cordón: contorno"}}},
+  {"id": "cover_allowance", "type": "seam_allowance", "inputs": {"piece": "cover"}, "params": {"width": 2}, "meta": {"label": {"en": "Cord cover tube: seam allowance", "es": "Funda tubular para cordón: margen de costura"}}},
+  {"id": "cover_grain", "type": "grain_line", "inputs": {"piece": "cover_allowance"}, "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "meta": {"label": {"en": "Cord cover tube: grain line", "es": "Funda tubular para cordón: hilo de la tela"}}},
+  {"id": "sew_cover_e0", "type": "seam", "inputs": {"this_1": "cover_e0", "that_1": "cover_e2"}, "meta": {"label": {"en": "Seam: Cord cover tube, line with Cord cover tube, line", "es": "Costura: Funda tubular para cordón, línea con Funda tubular para cordón, línea"}}},
+  {"id": "materials", "type": "materials", "params": {"lines": [["cover", 1, "count", "Cut in selected textile; physical making unqualified"]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "cord-cover-tube", "entries": [[["length_mm"], {"expr": "length"}], [["width_mm"], {"expr": "width"}], [["making_qualified"], false], [["representation"], "native flat pattern or construction guide"], [["construction"], "Join the two long edges into a tube, turn and thread the selected cord. Width is finished seam-line width before forming; usable bore depends on material and seam bulk."]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "cover": "cover_grain"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Balaclava"},
+ "parameters": {
+  "head_girth": {"default": 570},
+  "face_height": {"default": 460},
+  "face_open_w": {"default": 130},
+  "face_open_h": {"default": 150},
+  "neg_ease": {"default": 50}
+ },
+ "derived": [
+  {"id": "neg_ease_2", "expr": "max(0, min(neg_ease, 120))"},
+  {"id": "head_girth_2", "expr": "max(480, min(head_girth, 680))"},
+  {"id": "HALF", "expr": "(head_girth_2 - neg_ease_2) / 2"},
+  {"id": "face_height_2", "expr": "max(360, min(face_height, 600))"},
+  {"id": "face_open_h_2", "expr": "max(90, min(face_open_h, 230))"},
+  {"id": "FACE_Y", "expr": "face_height_2 * 0.55"},
+  {"id": "face_hi", "expr": "FACE_Y + face_open_h_2 / 2"},
+  {"id": "face_open_w_2", "expr": "max(80, min(face_open_w, 200))"},
+  {"id": "face_lo", "expr": "FACE_Y - face_open_h_2 / 2"}
+ ],
+ "nodes": [
+  {"id": "hood_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Balaclava hood: corner", "es": "Capucha de pasamontañas: esquina"}}},
+  {"id": "hood_corner_2", "type": "point", "params": {"x": {"expr": "HALF"}, "y": 0}, "meta": {"label": {"en": "Balaclava hood: corner 2", "es": "Capucha de pasamontañas: esquina 2"}}},
+  {"id": "hood_neck", "type": "line", "inputs": {"from": "hood_corner", "to": "hood_corner_2"}, "params": {"name": "neck"}, "meta": {"label": {"en": "Balaclava hood: neck", "es": "Capucha de pasamontañas: cuello"}}},
+  {"id": "hood_corner_3", "type": "point", "params": {"x": {"expr": "HALF"}, "y": {"expr": "face_height_2"}}, "meta": {"label": {"en": "Balaclava hood: corner 3", "es": "Capucha de pasamontañas: esquina 3"}}},
+  {"id": "hood_back", "type": "line", "inputs": {"from": "hood_corner_2", "to": "hood_corner_3"}, "params": {"name": "back"}, "meta": {"label": {"en": "Balaclava hood: back edge", "es": "Capucha de pasamontañas: borde trasero"}}},
+  {"id": "hood_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "face_height_2"}}, "meta": {"label": {"en": "Balaclava hood: corner 4", "es": "Capucha de pasamontañas: esquina 4"}}},
+  {"id": "hood_crown", "type": "line", "inputs": {"from": "hood_corner_3", "to": "hood_corner_4"}, "params": {"name": "crown"}, "meta": {"label": {"en": "Balaclava hood: crown", "es": "Capucha de pasamontañas: copa"}}},
+  {"id": "hood_center_front", "type": "path", "inputs": {"from": "hood_corner_4", "to": "hood_corner"}, "params": {"name": "center_front", "steps": [["line", 0, {"expr": "face_hi"}], ["line", {"expr": "face_open_w_2"}, {"expr": "face_hi"}], ["line", {"expr": "face_open_w_2"}, {"expr": "face_lo"}], ["line", 0, {"expr": "face_lo"}], ["line"]]}, "meta": {"label": {"en": "Balaclava hood: centre front", "es": "Capucha de pasamontañas: centro delantero"}}},
+  {"id": "hood", "type": "piece", "inputs": {"edge_1": "hood_neck", "edge_2": "hood_back", "edge_3": "hood_crown", "edge_4": "hood_center_front"}, "params": {"name": "hood", "label": "Balaclava hood"}, "meta": {"label": {"en": "Balaclava hood: outline", "es": "Capucha de pasamontañas: contorno"}}},
+  {"id": "hood_allowance", "type": "seam_allowance", "inputs": {"piece": "hood"}, "params": {"width": 10}, "meta": {"label": {"en": "Balaclava hood: seam allowance", "es": "Capucha de pasamontañas: margen de costura"}}},
+  {"id": "hood_notches", "type": "notches", "inputs": {"piece": "hood_allowance"}, "params": {"marks": [["crown", 0, "back"], ["neck", 0, "back"]]}, "meta": {"label": {"en": "Balaclava hood: notches", "es": "Capucha de pasamontañas: piquetes"}}},
+  {"id": "hood_grain", "type": "grain_line", "inputs": {"piece": "hood_notches"}, "params": {"start": [{"expr": "HALF * 0.6"}, 20], "end": [{"expr": "HALF * 0.6"}, {"expr": "face_height_2 - 20"}]}, "meta": {"label": {"en": "Balaclava hood: grain line", "es": "Capucha de pasamontañas: hilo de la tela"}}},
+  {"id": "hood_face_opening", "type": "marking", "inputs": {"piece": "hood_grain"}, "params": {"label": "face-opening", "kind": "marking", "points": [[0, {"expr": "face_lo"}], [{"expr": "face_open_w_2"}, {"expr": "face_lo"}], [{"expr": "face_open_w_2"}, {"expr": "face_hi"}], [0, {"expr": "face_hi"}]]}, "meta": {"label": {"en": "Balaclava hood: face opening", "es": "Capucha de pasamontañas: abertura de cara"}}},
+  {"id": "hood_cut", "type": "cut", "inputs": {"piece": "hood_face_opening"}, "params": {"quantity": 1, "on_fold": true, "fold_edge": "center_front", "mirror": true}, "meta": {"label": {"en": "Balaclava hood: how it is cut", "es": "Capucha de pasamontañas: cómo se corta"}}},
+  {"id": "sew_hood_back", "type": "seam", "inputs": {"this_1": "hood_back", "that_1": "hood_back"}, "meta": {"label": {"en": "Seam: Balaclava hood, back edge with Balaclava hood, back edge", "es": "Costura: Capucha de pasamontañas, borde trasero con Capucha de pasamontañas, borde trasero"}}},
+  {"id": "hood_area", "type": "area", "inputs": {"piece": "hood"}, "meta": {"label": {"en": "Balaclava hood: area", "es": "Capucha de pasamontañas: área"}}},
+  {"id": "total_area", "type": "value", "inputs": {"a": "hood_area"}, "params": {"value": {"expr": "a * 2"}}, "meta": {"label": {"en": "Total area", "es": "Área total"}}},
+  {"id": "marker_len", "type": "value", "inputs": {"a": "total_area"}, "params": {"value": {"expr": "a / 1184"}}, "meta": {"label": {"en": "Marker length", "es": "Largo de trazo"}}},
+  {"id": "materials", "type": "materials", "inputs": {"a": "marker_len"}, "params": {"lines": [["merino, fleece, or stretch technical knit", ["whole", {"expr": "round(a / 10) * 10"}], "mm_length", "≈ at 1600 mm width, 74% marker; negative ease means it MUST stretch to hug."], ["ballpoint / stretch thread", 1, "spool", "one back seam; bind or coverstitch the face opening and neck edges."]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "balaclava", "entries": [[["fc200_rank"], 195], [["family"], "accessories"], [["fabric_hint"], "punto-merino"], [["silhouette_note"], "A close knit hood covering head and neck with a shaped face opening, seamed up the back. Cut with negative ease so it hugs; the back is a balanced self-seam. The whole head is wrapped with just the face exposed."], [["solved", "flat_half_mm"], ["round", {"expr": "HALF"}, 1]], [["solved", "face_open_mm"], ["list", {"expr": "face_open_w_2 * 2"}, {"expr": "face_open_h_2"}]]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "hood": "hood_cut"
+ }
+}

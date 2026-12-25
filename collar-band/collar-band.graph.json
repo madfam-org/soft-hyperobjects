@@ -1,0 +1,43 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Band Collar (Mandarin)"},
+ "parameters": {
+  "neckline_length": {"default": 0},
+  "neck_girth": {"default": 370},
+  "collar_height": {"default": 30},
+  "overlap": {"default": 15},
+  "rise": {"default": 14},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "overlap_2", "expr": "max(0, min(overlap, 40))"},
+  {"id": "neck_girth_2", "expr": "max(280, min(neck_girth, 540))"},
+  {"id": "value", "expr": "neckline_length > 0 ? neckline_length : neck_girth_2 * 1.12"},
+  {"id": "opening", "expr": "max(260, min(value, 700))"},
+  {"id": "HALF_TARGET", "expr": "opening / 2 + overlap_2"},
+  {"id": "collar_height_2", "expr": "max(20, min(collar_height, 60))"},
+  {"id": "step", "expr": "rise + collar_height_2"}
+ ],
+ "nodes": [
+  {"id": "collar_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Band Collar: corner", "es": "Cuello Mao: esquina"}}},
+  {"id": "fitted", "type": "fit", "params": {"low": {"expr": "HALF_TARGET * 0.7"}, "high": {"expr": "HALF_TARGET * 1.05"}, "line": [["from", 0, 0], ["bow", -0.05, {"expr": "v"}, {"expr": "rise"}]], "tolerance": 0.05, "target": {"expr": "HALF_TARGET"}}, "meta": {"label": {"en": "Drawn to measure", "es": "Trazo a la medida"}}},
+  {"id": "collar_corner_2", "type": "point", "inputs": {"a": "fitted"}, "params": {"x": {"expr": "a"}, "y": {"expr": "rise"}}, "meta": {"label": {"en": "Band Collar: corner 2", "es": "Cuello Mao: esquina 2"}}},
+  {"id": "collar_neck", "type": "bow", "inputs": {"from": "collar_corner", "to": "collar_corner_2"}, "params": {"name": "neck", "bulge": -0.05}, "meta": {"label": {"en": "Band Collar: neck", "es": "Cuello Mao: cuello"}}},
+  {"id": "collar_top_end", "type": "point", "inputs": {"a": "fitted"}, "params": {"x": {"expr": "a"}, "y": {"expr": "step"}}, "meta": {"label": {"en": "Band Collar: top end", "es": "Cuello Mao: extremo superior"}}},
+  {"id": "collar_front_edge", "type": "line", "inputs": {"from": "collar_corner_2", "to": "collar_top_end"}, "params": {"name": "front_edge"}, "meta": {"label": {"en": "Band Collar: front edge", "es": "Cuello Mao: borde delantero"}}},
+  {"id": "collar_top_start", "type": "point", "params": {"x": 0, "y": {"expr": "collar_height_2"}}, "meta": {"label": {"en": "Band Collar: top start", "es": "Cuello Mao: inicio superior"}}},
+  {"id": "collar_top", "type": "bow", "inputs": {"from": "collar_top_end", "to": "collar_top_start"}, "params": {"name": "top", "bulge": 0.05}, "meta": {"label": {"en": "Band Collar: top edge", "es": "Cuello Mao: borde superior"}}},
+  {"id": "collar_cb", "type": "line", "inputs": {"from": "collar_top_start", "to": "collar_corner"}, "params": {"name": "cb"}, "meta": {"label": {"en": "Band Collar: centre back", "es": "Cuello Mao: centro trasero"}}},
+  {"id": "collar", "type": "piece", "inputs": {"edge_1": "collar_neck", "edge_2": "collar_front_edge", "edge_3": "collar_top", "edge_4": "collar_cb"}, "params": {"name": "collar", "label": "Band Collar (half, on fold)"}, "meta": {"label": {"en": "Band Collar: outline", "es": "Cuello Mao: contorno"}}},
+  {"id": "collar_allowance", "type": "seam_allowance", "inputs": {"piece": "collar"}, "params": {"width": {"expr": "seam_allowance"}}, "meta": {"label": {"en": "Band Collar: seam allowance", "es": "Cuello Mao: margen de costura"}}},
+  {"id": "collar_notches", "type": "notches", "inputs": {"piece": "collar_allowance"}, "params": {"marks": [["neck", 0.5, "shoulder match"]]}, "meta": {"label": {"en": "Band Collar: notches", "es": "Cuello Mao: piquetes"}}},
+  {"id": "collar_grain", "type": "grain_line", "inputs": {"piece": "collar_notches", "a": "fitted"}, "params": {"start": [{"expr": "a * 0.2"}, {"expr": "collar_height_2 * 0.5"}], "end": [{"expr": "a * 0.75"}, {"expr": "collar_height_2 * 0.5 + rise * 0.7"}]}, "meta": {"label": {"en": "Band Collar: grain line", "es": "Cuello Mao: hilo de la tela"}}},
+  {"id": "collar_cut", "type": "cut", "inputs": {"piece": "collar_grain"}, "params": {"quantity": 2, "on_fold": true, "fold_edge": "cb", "mirror": true}, "meta": {"label": {"en": "Band Collar: how it is cut", "es": "Cuello Mao: cómo se corta"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "collar-band", "entries": [[["enabler"], true], [["interface"], "neckline"], [["half_target_mm"], ["round", {"expr": "HALF_TARGET"}, 1]], [["overlap_mm"], {"expr": "overlap_2"}], [["drafting"], "curved band collar; neck edge solved to opening/2 + overlap"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "collar": "collar_cut"
+ }
+}

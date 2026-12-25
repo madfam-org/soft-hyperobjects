@@ -1,0 +1,52 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Printed Chainmail Drape Top"},
+ "parameters": {
+  "bust_girth": {"default": 920},
+  "top_length": {"default": 560},
+  "drape_ease": {"default": 200},
+  "ring_id": {"default": 10},
+  "wire_d": {"default": 2.4},
+  "clearance": {"default": 0.4},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "drape_ease_2", "expr": "max(0, min(drape_ease, 500))"},
+  {"id": "bust_girth_2", "expr": "max(600, min(bust_girth, 1500))"},
+  {"id": "W", "expr": "max(150, bust_girth_2 / 4 + drape_ease_2 / 2)"},
+  {"id": "top_length_2", "expr": "max(300, min(top_length, 900))"},
+  {"id": "H", "expr": "max(150, top_length_2)"},
+  {"id": "step", "expr": "H * 0.6"},
+  {"id": "step_2", "expr": "W * 0.7"},
+  {"id": "seam_allowance_2", "expr": "max(0, min(seam_allowance, 25))"},
+  {"id": "wire_d_2", "expr": "max(1, min(wire_d, 8))"},
+  {"id": "ring_id_2", "expr": "max(5, min(ring_id, 30))"},
+  {"id": "pitch", "expr": "ring_id_2 + wire_d_2"},
+  {"id": "rows", "expr": "max(1, round(H / pitch))"},
+  {"id": "clearance_2", "expr": "max(0.1, min(clearance, 2))"},
+  {"id": "cols", "expr": "max(1, round(W / pitch))"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_origin", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Chainmail drape guide: corner", "es": "Guía de top de malla: esquina"}}},
+  {"id": "placement_guide_hem_side", "type": "point", "params": {"x": {"expr": "W"}, "y": 0}, "meta": {"label": {"en": "Chainmail drape guide: side hem point", "es": "Guía de top de malla: punto lateral de dobladillo"}}},
+  {"id": "placement_guide_hem", "type": "line", "inputs": {"from": "placement_guide_origin", "to": "placement_guide_hem_side"}, "params": {"name": "hem"}, "meta": {"label": {"en": "Chainmail drape guide: hem", "es": "Guía de top de malla: dobladillo"}}},
+  {"id": "placement_guide_armpit", "type": "point", "params": {"x": {"expr": "W"}, "y": {"expr": "step"}}, "meta": {"label": {"en": "Chainmail drape guide: corner 2", "es": "Guía de top de malla: esquina 2"}}},
+  {"id": "placement_guide_side", "type": "line", "inputs": {"from": "placement_guide_hem_side", "to": "placement_guide_armpit"}, "params": {"name": "side"}, "meta": {"label": {"en": "Chainmail drape guide: side edge", "es": "Guía de top de malla: borde lateral"}}},
+  {"id": "placement_guide_shoulder", "type": "point", "params": {"x": {"expr": "step_2"}, "y": {"expr": "H"}}, "meta": {"label": {"en": "Chainmail drape guide: shoulder point", "es": "Guía de top de malla: punto de hombro"}}},
+  {"id": "placement_guide_armhole", "type": "bow", "inputs": {"from": "placement_guide_armpit", "to": "placement_guide_shoulder"}, "params": {"name": "armhole", "bulge": -0.16}, "meta": {"label": {"en": "Chainmail drape guide: armhole", "es": "Guía de top de malla: sisa"}}},
+  {"id": "placement_guide_cf_top", "type": "point", "params": {"x": 0, "y": {"expr": "H"}}, "meta": {"label": {"en": "Chainmail drape guide: centre front top point", "es": "Guía de top de malla: punto superior delantero central"}}},
+  {"id": "placement_guide_shoulder_2", "type": "line", "inputs": {"from": "placement_guide_shoulder", "to": "placement_guide_cf_top"}, "params": {"name": "shoulder"}, "meta": {"label": {"en": "Chainmail drape guide: shoulder", "es": "Guía de top de malla: hombro"}}},
+  {"id": "placement_guide_guide", "type": "line", "inputs": {"from": "placement_guide_cf_top", "to": "placement_guide_origin"}, "params": {"name": "guide"}, "meta": {"label": {"en": "Chainmail drape guide: guide", "es": "Guía de top de malla: guía"}}},
+  {"id": "placement_guide", "type": "piece", "inputs": {"edge_1": "placement_guide_hem", "edge_2": "placement_guide_side", "edge_3": "placement_guide_armhole", "edge_4": "placement_guide_shoulder_2", "edge_5": "placement_guide_guide"}, "params": {"name": "placement-guide", "label": "Chainmail Drape Placement Guide"}, "meta": {"label": {"en": "Chainmail drape guide: outline", "es": "Guía de top de malla: contorno"}}},
+  {"id": "placement_guide_allowance", "type": "seam_allowance", "inputs": {"piece": "placement_guide"}, "params": {"width": {"expr": "seam_allowance_2"}}, "meta": {"label": {"en": "Chainmail drape guide: seam allowance", "es": "Guía de top de malla: margen de costura"}}},
+  {"id": "placement_guide_grain", "type": "grain_line", "inputs": {"piece": "placement_guide_allowance"}, "params": {"start": [{"expr": "W * 0.5"}, {"expr": "H * 0.12"}], "end": [{"expr": "W * 0.5"}, {"expr": "H * 0.88"}]}, "meta": {"label": {"en": "Chainmail drape guide: grain line", "es": "Guía de top de malla: hilo de la tela"}}},
+  {"id": "placement_guide_marking", "type": "marking", "inputs": {"piece": "placement_guide_grain"}, "params": {"label": ["ring-row-", [{"expr": "1 + i"}, "whole"]], "kind": "marking", "points": [[0, {"expr": "H * (1 + i) / rows"}], [{"expr": "W"}, {"expr": "H * (1 + i) / rows"}]], "copies": {"expr": "max(rows - 1, 0)"}}, "meta": {"label": {"en": "Chainmail drape guide: mark", "es": "Guía de top de malla: marca"}}},
+  {"id": "placement_guide_cut", "type": "cut", "inputs": {"piece": "placement_guide_marking"}, "params": {"quantity": 1, "on_fold": true, "fold_edge": "guide", "mirror": true}, "meta": {"label": {"en": "Chainmail drape guide: how it is cut", "es": "Guía de top de malla: cómo se corta"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "chainmail-drape-top", "entries": [[["fc400_rank"], 347], [["family"], "am_fashion"], [["lane"], 5], [["panel_width_mm"], ["round", {"expr": "W"}, 1]], [["panel_height_mm"], ["round", {"expr": "H"}, 1]], [["ring_id_mm"], {"expr": "ring_id_2"}], [["wire_d_mm"], {"expr": "wire_d_2"}], [["clearance_mm"], {"expr": "clearance_2"}], [["field_cols"], ["whole", {"expr": "cols"}]], [["field_rows"], ["whole", {"expr": "rows"}]], [["seam_allowance_mm"], {"expr": "seam_allowance_2"}], [["fabric"], "tpu-panel-impreso (Bambu TPU 95A)"], [["hardware"], "chainmail field delegated to Yantra4D (notion.hardware_ref -> tpu-chainmail-panel)"], [["note"], "cols/rows DERIVED from the panel and ring pitch (ring_id + wire_d), floored at 1; the panel width includes the drape ease for the pooling fall"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "placement-guide": "placement_guide_cut"
+ }
+}

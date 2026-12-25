@@ -1,0 +1,57 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Cord End"},
+ "parameters": {
+  "cord_dia": {"default": 5},
+  "cord_length": {"default": 900},
+  "tip_length": {"default": 20},
+  "ends": {"default": 2},
+  "channel_run": {"default": 700}
+ },
+ "derived": [
+  {"id": "cord_dia_2", "expr": "max(2, min(cord_dia, 10))"},
+  {"id": "strip_width", "expr": "max(12, cord_dia_2 * 3)"},
+  {"id": "value", "expr": "ends < 2 ? 1 : 2"},
+  {"id": "tip_length_2", "expr": "max(10, min(tip_length, 40))"},
+  {"id": "cord_length_2", "expr": "max(200, min(cord_length, 2000))"},
+  {"id": "cut_length", "expr": "cord_length_2 + tip_length_2 * value"},
+  {"id": "crimp_line", "expr": "cut_length - tip_length_2"},
+  {"id": "step", "expr": "value == 2"},
+  {"id": "channel_run_2", "expr": "max(0, channel_run)"},
+  {"id": "entry", "expr": "(cut_length - channel_run_2) / 2"},
+  {"id": "step_2", "expr": "entry + channel_run_2"},
+  {"id": "step_3", "expr": "step_2 / cut_length"},
+  {"id": "step_4", "expr": "1 - step_3"},
+  {"id": "cx", "expr": "strip_width / 2"},
+  {"id": "step_5", "expr": "cx - cord_dia_2"},
+  {"id": "step_6", "expr": "cx + cord_dia_2"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_origin", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: corner", "es": "Guía de corte y punta de cordón: esquina"}}},
+  {"id": "placement_guide_bottom_right", "type": "point", "params": {"x": {"expr": "strip_width"}, "y": 0}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: right bottom point", "es": "Guía de corte y punta de cordón: punto inferior derecho"}}},
+  {"id": "placement_guide_bottom", "type": "line", "inputs": {"from": "placement_guide_origin", "to": "placement_guide_bottom_right"}, "params": {"name": "bottom"}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: bottom edge", "es": "Guía de corte y punta de cordón: borde inferior"}}},
+  {"id": "placement_guide_top_right", "type": "point", "params": {"x": {"expr": "strip_width"}, "y": {"expr": "cut_length"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: right top point", "es": "Guía de corte y punta de cordón: punto superior derecho"}}},
+  {"id": "placement_guide_outer", "type": "line", "inputs": {"from": "placement_guide_bottom_right", "to": "placement_guide_top_right"}, "params": {"name": "outer"}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: outer edge", "es": "Guía de corte y punta de cordón: borde exterior"}}},
+  {"id": "placement_guide_top_left", "type": "point", "params": {"x": 0, "y": {"expr": "cut_length"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: left top point", "es": "Guía de corte y punta de cordón: punto superior izquierdo"}}},
+  {"id": "placement_guide_top", "type": "line", "inputs": {"from": "placement_guide_top_right", "to": "placement_guide_top_left"}, "params": {"name": "top"}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: top edge", "es": "Guía de corte y punta de cordón: borde superior"}}},
+  {"id": "placement_guide_guide", "type": "line", "inputs": {"from": "placement_guide_top_left", "to": "placement_guide_origin"}, "params": {"name": "guide"}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: guide", "es": "Guía de corte y punta de cordón: guía"}}},
+  {"id": "placement_guide", "type": "piece", "inputs": {"edge_1": "placement_guide_bottom", "edge_2": "placement_guide_outer", "edge_3": "placement_guide_top", "edge_4": "placement_guide_guide"}, "params": {"name": "placement-guide", "label": "Cord Cutting and Tip Guide"}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: outline", "es": "Guía de corte y punta de cordón: contorno"}}},
+  {"id": "placement_guide_allowance", "type": "seam_allowance", "inputs": {"piece": "placement_guide"}, "params": {"width": 0}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: seam allowance", "es": "Guía de corte y punta de cordón: margen de costura"}}},
+  {"id": "placement_guide_notches", "type": "notches", "inputs": {"piece": "placement_guide_allowance"}, "params": {"marks": [["guide", {"expr": "1 - tip_length_2 / cut_length"}, "tip 1"], ["guide", {"expr": "1 - crimp_line / cut_length"}, "tip 2", 1, {"expr": "step"}], ["guide", {"expr": "1 - entry / cut_length"}, "channel in", 1, {"expr": "channel_run_2 > 0"}], ["guide", {"expr": "step_4"}, "channel out", 1, {"expr": "channel_run_2 > 0"}]]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: notches", "es": "Guía de corte y punta de cordón: piquetes"}}},
+  {"id": "placement_guide_grain", "type": "grain_line", "inputs": {"piece": "placement_guide_notches"}, "params": {"start": [{"expr": "strip_width * 0.85"}, {"expr": "cut_length * 0.15"}], "end": [{"expr": "strip_width * 0.85"}, {"expr": "cut_length * 0.85"}]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: grain line", "es": "Guía de corte y punta de cordón: hilo de la tela"}}},
+  {"id": "placement_guide_cord_left", "type": "marking", "inputs": {"piece": "placement_guide_grain"}, "params": {"label": "cord-left", "kind": "marking", "points": [[{"expr": "cx - cord_dia_2 / 2"}, 0], [{"expr": "cx - cord_dia_2 / 2"}, {"expr": "cut_length"}]]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: left cord", "es": "Guía de corte y punta de cordón: cordón izquierdo"}}},
+  {"id": "placement_guide_cord_right", "type": "marking", "inputs": {"piece": "placement_guide_cord_left"}, "params": {"label": "cord-right", "kind": "marking", "points": [[{"expr": "cx + cord_dia_2 / 2"}, 0], [{"expr": "cx + cord_dia_2 / 2"}, {"expr": "cut_length"}]]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: right cord", "es": "Guía de corte y punta de cordón: cordón derecho"}}},
+  {"id": "placement_guide_crimp_1", "type": "marking", "inputs": {"piece": "placement_guide_cord_right"}, "params": {"label": "crimp-1", "kind": "marking", "points": [[{"expr": "step_5"}, 0], [{"expr": "step_6"}, 0], [{"expr": "step_6"}, {"expr": "tip_length_2"}], [{"expr": "step_5"}, {"expr": "tip_length_2"}], [{"expr": "step_5"}, 0]]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: mark", "es": "Guía de corte y punta de cordón: marca"}}},
+  {"id": "placement_guide_crimp_line_1", "type": "marking", "inputs": {"piece": "placement_guide_crimp_1"}, "params": {"label": "crimp-line-1", "kind": "drill", "points": [[0, {"expr": "tip_length_2"}], [{"expr": "strip_width"}, {"expr": "tip_length_2"}]]}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: line", "es": "Guía de corte y punta de cordón: línea"}}},
+  {"id": "placement_guide_crimp_2", "type": "marking", "inputs": {"piece": "placement_guide_crimp_line_1"}, "params": {"label": "crimp-2", "kind": "marking", "points": [[{"expr": "step_5"}, {"expr": "crimp_line"}], [{"expr": "step_6"}, {"expr": "crimp_line"}], [{"expr": "step_6"}, {"expr": "cut_length"}], [{"expr": "step_5"}, {"expr": "cut_length"}], [{"expr": "step_5"}, {"expr": "crimp_line"}]], "when": {"expr": "step"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: mark 2", "es": "Guía de corte y punta de cordón: marca 2"}}},
+  {"id": "placement_guide_crimp_line_2", "type": "marking", "inputs": {"piece": "placement_guide_crimp_2"}, "params": {"label": "crimp-line-2", "kind": "drill", "points": [[0, {"expr": "crimp_line"}], [{"expr": "strip_width"}, {"expr": "crimp_line"}]], "when": {"expr": "step"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: line 2", "es": "Guía de corte y punta de cordón: línea 2"}}},
+  {"id": "placement_guide_channel_mark", "type": "marking", "inputs": {"piece": "placement_guide_crimp_line_2"}, "params": {"label": "channel-mark", "kind": "marking", "points": [[0, {"expr": "entry"}], [{"expr": "strip_width"}, {"expr": "entry"}]], "when": {"expr": "channel_run_2 > 0"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: channel mark", "es": "Guía de corte y punta de cordón: marca de canal"}}},
+  {"id": "placement_guide_channel_mark_2", "type": "marking", "inputs": {"piece": "placement_guide_channel_mark"}, "params": {"label": "channel-mark", "kind": "marking", "points": [[0, {"expr": "step_2"}], [{"expr": "strip_width"}, {"expr": "step_2"}]], "when": {"expr": "channel_run_2 > 0"}}, "meta": {"label": {"en": "Cord Cutting and Tip Guide: channel mark 2", "es": "Guía de corte y punta de cordón: marca de canal 2"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "cord-end-notion", "entries": [[["cord_dia_mm"], ["round", {"expr": "cord_dia_2"}, 1]], [["finished_length_mm"], ["round", {"expr": "cord_length_2"}, 1]], [["cut_length_mm"], ["round", {"expr": "cut_length"}, 1]], [["tip_length_mm"], ["round", {"expr": "tip_length_2"}, 1]], [["tipped_ends"], ["whole", {"expr": "value"}]], [["pull_tail_mm"], ["round", {"expr": "entry"}, 1]], [["hardware"], "solid geometry delegated to Yantra4D (see manifest notion.hardware_ref -> cord-end)"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "placement-guide": "placement_guide_channel_mark_2"
+ }
+}

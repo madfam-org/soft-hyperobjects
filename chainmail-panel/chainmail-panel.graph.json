@@ -1,0 +1,42 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Chainmail Panel"},
+ "parameters": {
+  "panel_width_mm": {"default": 200},
+  "panel_height_mm": {"default": 300},
+  "ring_id": {"default": 9},
+  "wire_d": {"default": 2.4},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "panel_width_mm_2", "expr": "max(60, min(panel_width_mm, 250))"},
+  {"id": "panel_height_mm_2", "expr": "max(60, min(panel_height_mm, 600))"},
+  {"id": "seam_allowance_2", "expr": "max(0, min(seam_allowance, 25))"},
+  {"id": "wire_d_2", "expr": "max(1.2, min(wire_d, 6))"},
+  {"id": "ring_id_2", "expr": "max(4, min(ring_id, 30))"},
+  {"id": "cols", "expr": "max(1, round(panel_width_mm_2 / (ring_id_2 + wire_d_2)))"},
+  {"id": "ring_od", "expr": "ring_id_2 + 2 * wire_d_2"},
+  {"id": "rows", "expr": "max(1, round(panel_height_mm_2 / (ring_od * 0.62)))"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_origin", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: corner", "es": "Guía de Colocación de Panel de Cota: esquina"}}},
+  {"id": "placement_guide_bottom_right", "type": "point", "params": {"x": {"expr": "panel_width_mm_2"}, "y": 0}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: right bottom point", "es": "Guía de Colocación de Panel de Cota: punto inferior derecho"}}},
+  {"id": "placement_guide_bottom", "type": "line", "inputs": {"from": "placement_guide_origin", "to": "placement_guide_bottom_right"}, "params": {"name": "bottom"}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: bottom edge", "es": "Guía de Colocación de Panel de Cota: borde inferior"}}},
+  {"id": "placement_guide_top_right", "type": "point", "params": {"x": {"expr": "panel_width_mm_2"}, "y": {"expr": "panel_height_mm_2"}}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: right top point", "es": "Guía de Colocación de Panel de Cota: punto superior derecho"}}},
+  {"id": "placement_guide_right", "type": "line", "inputs": {"from": "placement_guide_bottom_right", "to": "placement_guide_top_right"}, "params": {"name": "right"}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: right edge", "es": "Guía de Colocación de Panel de Cota: borde derecho"}}},
+  {"id": "placement_guide_top_left", "type": "point", "params": {"x": 0, "y": {"expr": "panel_height_mm_2"}}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: left top point", "es": "Guía de Colocación de Panel de Cota: punto superior izquierdo"}}},
+  {"id": "placement_guide_top", "type": "line", "inputs": {"from": "placement_guide_top_right", "to": "placement_guide_top_left"}, "params": {"name": "top"}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: top edge", "es": "Guía de Colocación de Panel de Cota: borde superior"}}},
+  {"id": "placement_guide_left", "type": "line", "inputs": {"from": "placement_guide_top_left", "to": "placement_guide_origin"}, "params": {"name": "left"}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: left edge", "es": "Guía de Colocación de Panel de Cota: borde izquierdo"}}},
+  {"id": "placement_guide", "type": "piece", "inputs": {"edge_1": "placement_guide_bottom", "edge_2": "placement_guide_right", "edge_3": "placement_guide_top", "edge_4": "placement_guide_left"}, "params": {"name": "placement-guide", "label": "Chainmail Panel Placement Guide"}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: outline", "es": "Guía de Colocación de Panel de Cota: contorno"}}},
+  {"id": "placement_guide_allowance", "type": "seam_allowance", "inputs": {"piece": "placement_guide"}, "params": {"width": {"expr": "seam_allowance_2"}}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: seam allowance", "es": "Guía de Colocación de Panel de Cota: margen de costura"}}},
+  {"id": "placement_guide_grain", "type": "grain_line", "inputs": {"piece": "placement_guide_allowance"}, "params": {"start": [{"expr": "panel_width_mm_2 * 0.5"}, {"expr": "panel_height_mm_2 * 0.12"}], "end": [{"expr": "panel_width_mm_2 * 0.5"}, {"expr": "panel_height_mm_2 * 0.88"}]}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: grain line", "es": "Guía de Colocación de Panel de Cota: hilo de la tela"}}},
+  {"id": "placement_guide_marking", "type": "marking", "inputs": {"piece": "placement_guide_grain"}, "params": {"label": ["weave-col-", [{"expr": "1 + i"}, "whole"]], "kind": "marking", "points": [[{"expr": "panel_width_mm_2 * (1 + i) / cols"}, 0], [{"expr": "panel_width_mm_2 * (1 + i) / cols"}, {"expr": "panel_height_mm_2"}]], "copies": {"expr": "max(cols - 1, 0)"}}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: mark", "es": "Guía de Colocación de Panel de Cota: marca"}}},
+  {"id": "placement_guide_marking_2", "type": "marking", "inputs": {"piece": "placement_guide_marking"}, "params": {"label": ["weave-row-", [{"expr": "1 + i"}, "whole"]], "kind": "marking", "points": [[0, {"expr": "panel_height_mm_2 * (1 + i) / rows"}], [{"expr": "panel_width_mm_2"}, {"expr": "panel_height_mm_2 * (1 + i) / rows"}]], "copies": {"expr": "max(rows - 1, 0)"}}, "meta": {"label": {"en": "Chainmail Panel Placement Guide: mark 2", "es": "Guía de Colocación de Panel de Cota: marca 2"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "chainmail-panel", "entries": [[["panel_width_mm"], ["round", {"expr": "panel_width_mm_2"}, 1]], [["panel_height_mm"], ["round", {"expr": "panel_height_mm_2"}, 1]], [["ring_id_mm"], {"expr": "ring_id_2"}], [["wire_d_mm"], {"expr": "wire_d_2"}], [["weave_cols"], ["whole", {"expr": "cols"}]], [["weave_rows"], ["whole", {"expr": "rows"}]], [["seam_allowance_mm"], {"expr": "seam_allowance_2"}], [["fabric"], "tpu-panel-impreso (Bambu TPU 95A)"], [["hardware"], "flexible ring lattice delegated to Yantra4D (see manifest notion.hardware_ref → tpu-chainmail-panel)"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "placement-guide": "placement_guide_marking_2"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Articulated Scale Mail"},
+ "parameters": {
+  "panel_width_mm": {"default": 180},
+  "panel_height_mm": {"default": 280},
+  "scale_size": {"default": 22},
+  "overlap": {"default": 0.45},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "panel_width_mm_2", "expr": "max(40, min(panel_width_mm, 300))"},
+  {"id": "panel_height_mm_2", "expr": "max(40, min(panel_height_mm, 700))"},
+  {"id": "seam_allowance_2", "expr": "max(0, min(seam_allowance, 25))"},
+  {"id": "overlap_2", "expr": "max(0, min(overlap, 0.7))"},
+  {"id": "scale_size_2", "expr": "max(8, min(scale_size, 60))"},
+  {"id": "scale_h_mm", "expr": "scale_size_2 * 1.3"},
+  {"id": "rows", "expr": "max(1, round(panel_height_mm_2 / (scale_h_mm * (1 - overlap_2))))"},
+  {"id": "cols", "expr": "max(1, round(panel_width_mm_2 / scale_size_2))"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_origin", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Scale Mail Placement Guide: corner", "es": "Guía de colocación de cota de escamas: esquina"}}},
+  {"id": "placement_guide_bottom_right", "type": "point", "params": {"x": {"expr": "panel_width_mm_2"}, "y": 0}, "meta": {"label": {"en": "Scale Mail Placement Guide: right bottom point", "es": "Guía de colocación de cota de escamas: punto inferior derecho"}}},
+  {"id": "placement_guide_bottom", "type": "line", "inputs": {"from": "placement_guide_origin", "to": "placement_guide_bottom_right"}, "params": {"name": "bottom"}, "meta": {"label": {"en": "Scale Mail Placement Guide: bottom edge", "es": "Guía de colocación de cota de escamas: borde inferior"}}},
+  {"id": "placement_guide_top_right", "type": "point", "params": {"x": {"expr": "panel_width_mm_2"}, "y": {"expr": "panel_height_mm_2"}}, "meta": {"label": {"en": "Scale Mail Placement Guide: right top point", "es": "Guía de colocación de cota de escamas: punto superior derecho"}}},
+  {"id": "placement_guide_side", "type": "line", "inputs": {"from": "placement_guide_bottom_right", "to": "placement_guide_top_right"}, "params": {"name": "side"}, "meta": {"label": {"en": "Scale Mail Placement Guide: side edge", "es": "Guía de colocación de cota de escamas: borde lateral"}}},
+  {"id": "placement_guide_top_left", "type": "point", "params": {"x": 0, "y": {"expr": "panel_height_mm_2"}}, "meta": {"label": {"en": "Scale Mail Placement Guide: left top point", "es": "Guía de colocación de cota de escamas: punto superior izquierdo"}}},
+  {"id": "placement_guide_top", "type": "line", "inputs": {"from": "placement_guide_top_right", "to": "placement_guide_top_left"}, "params": {"name": "top"}, "meta": {"label": {"en": "Scale Mail Placement Guide: top edge", "es": "Guía de colocación de cota de escamas: borde superior"}}},
+  {"id": "placement_guide_guide", "type": "line", "inputs": {"from": "placement_guide_top_left", "to": "placement_guide_origin"}, "params": {"name": "guide"}, "meta": {"label": {"en": "Scale Mail Placement Guide: guide", "es": "Guía de colocación de cota de escamas: guía"}}},
+  {"id": "placement_guide", "type": "piece", "inputs": {"edge_1": "placement_guide_bottom", "edge_2": "placement_guide_side", "edge_3": "placement_guide_top", "edge_4": "placement_guide_guide"}, "params": {"name": "placement-guide", "label": "Scale Mail Placement Guide"}, "meta": {"label": {"en": "Scale Mail Placement Guide: outline", "es": "Guía de colocación de cota de escamas: contorno"}}},
+  {"id": "placement_guide_allowance", "type": "seam_allowance", "inputs": {"piece": "placement_guide"}, "params": {"width": {"expr": "seam_allowance_2"}}, "meta": {"label": {"en": "Scale Mail Placement Guide: seam allowance", "es": "Guía de colocación de cota de escamas: margen de costura"}}},
+  {"id": "placement_guide_grain", "type": "grain_line", "inputs": {"piece": "placement_guide_allowance"}, "params": {"start": [{"expr": "panel_width_mm_2 * 0.5"}, {"expr": "panel_height_mm_2 * 0.12"}], "end": [{"expr": "panel_width_mm_2 * 0.5"}, {"expr": "panel_height_mm_2 * 0.88"}]}, "meta": {"label": {"en": "Scale Mail Placement Guide: grain line", "es": "Guía de colocación de cota de escamas: hilo de la tela"}}},
+  {"id": "placement_guide_marking", "type": "marking", "inputs": {"piece": "placement_guide_grain"}, "params": {"label": ["scale-row-", [{"expr": "1 + i"}, "whole"]], "kind": "marking", "points": [[0, {"expr": "panel_height_mm_2 * (1 + i) / rows"}], [{"expr": "panel_width_mm_2"}, {"expr": "panel_height_mm_2 * (1 + i) / rows"}]], "copies": {"expr": "max(rows - 1, 0)"}, "when": {"expr": "max(rows - 1, 0) > 0"}}, "meta": {"label": {"en": "Scale Mail Placement Guide: mark", "es": "Guía de colocación de cota de escamas: marca"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "articulated-scale-mail", "entries": [[["panel_width_mm"], ["round", {"expr": "panel_width_mm_2"}, 1]], [["panel_height_mm"], ["round", {"expr": "panel_height_mm_2"}, 1]], [["scale_size_mm"], {"expr": "scale_size_2"}], [["overlap"], {"expr": "overlap_2"}], [["field_cols"], ["whole", {"expr": "cols"}]], [["field_rows"], ["whole", {"expr": "rows"}]], [["seam_allowance_mm"], {"expr": "seam_allowance_2"}], [["fabric"], "tpu-panel-impreso (Bambu TPU 95A)"], [["hardware"], "scale-and-neck field delegated to Yantra4D (notion.hardware_ref -> tpu-scale-mail)"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "placement-guide": "placement_guide_marking"
+ }
+}

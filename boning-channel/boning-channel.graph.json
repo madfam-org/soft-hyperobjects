@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Boning Channel"},
+ "parameters": {
+  "stay_length": {"default": 300},
+  "stay_width": {"default": 7},
+  "channel_clear": {"default": 0.5},
+  "stay_count": {"default": 8},
+  "channel_pitch": {"default": 60},
+  "end_clear": {"default": 6}
+ },
+ "derived": [
+  {"id": "stay_count_2", "expr": "max(1, min(stay_count, 24))"},
+  {"id": "channel_pitch_2", "expr": "max(20, min(channel_pitch, 200))"},
+  {"id": "strip_width", "expr": "channel_pitch_2 * stay_count_2"},
+  {"id": "end_clear_2", "expr": "max(2, min(end_clear, 20))"},
+  {"id": "stay_length_2", "expr": "max(80, min(stay_length, 500))"},
+  {"id": "run_length", "expr": "stay_length_2 + 2 * end_clear_2"},
+  {"id": "y_hi", "expr": "end_clear_2 + stay_length_2"},
+  {"id": "step", "expr": "max(stay_count_2, 0)"},
+  {"id": "channel_clear_2", "expr": "max(0.2, min(channel_clear, 1.5))"},
+  {"id": "stay_width_2", "expr": "max(4, min(stay_width, 14))"},
+  {"id": "channel_width", "expr": "stay_width_2 + 2 * channel_clear_2"},
+  {"id": "half", "expr": "channel_width / 2"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_origin", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Boning Channel Template: corner", "es": "Plantilla de canal de ballenas: esquina"}}},
+  {"id": "placement_guide_bottom_right", "type": "point", "params": {"x": {"expr": "strip_width"}, "y": 0}, "meta": {"label": {"en": "Boning Channel Template: right bottom point", "es": "Plantilla de canal de ballenas: punto inferior derecho"}}},
+  {"id": "placement_guide_bottom", "type": "line", "inputs": {"from": "placement_guide_origin", "to": "placement_guide_bottom_right"}, "params": {"name": "bottom"}, "meta": {"label": {"en": "Boning Channel Template: bottom edge", "es": "Plantilla de canal de ballenas: borde inferior"}}},
+  {"id": "placement_guide_top_right", "type": "point", "params": {"x": {"expr": "strip_width"}, "y": {"expr": "run_length"}}, "meta": {"label": {"en": "Boning Channel Template: right top point", "es": "Plantilla de canal de ballenas: punto superior derecho"}}},
+  {"id": "placement_guide_outer", "type": "line", "inputs": {"from": "placement_guide_bottom_right", "to": "placement_guide_top_right"}, "params": {"name": "outer"}, "meta": {"label": {"en": "Boning Channel Template: outer edge", "es": "Plantilla de canal de ballenas: borde exterior"}}},
+  {"id": "placement_guide_top_left", "type": "point", "params": {"x": 0, "y": {"expr": "run_length"}}, "meta": {"label": {"en": "Boning Channel Template: left top point", "es": "Plantilla de canal de ballenas: punto superior izquierdo"}}},
+  {"id": "placement_guide_top", "type": "line", "inputs": {"from": "placement_guide_top_right", "to": "placement_guide_top_left"}, "params": {"name": "top"}, "meta": {"label": {"en": "Boning Channel Template: top edge", "es": "Plantilla de canal de ballenas: borde superior"}}},
+  {"id": "placement_guide_guide", "type": "line", "inputs": {"from": "placement_guide_top_left", "to": "placement_guide_origin"}, "params": {"name": "guide"}, "meta": {"label": {"en": "Boning Channel Template: guide", "es": "Plantilla de canal de ballenas: guía"}}},
+  {"id": "placement_guide", "type": "piece", "inputs": {"edge_1": "placement_guide_bottom", "edge_2": "placement_guide_outer", "edge_3": "placement_guide_top", "edge_4": "placement_guide_guide"}, "params": {"name": "placement-guide", "label": "Boning Channel Stitching Template"}, "meta": {"label": {"en": "Boning Channel Template: outline", "es": "Plantilla de canal de ballenas: contorno"}}},
+  {"id": "placement_guide_allowance", "type": "seam_allowance", "inputs": {"piece": "placement_guide"}, "params": {"width": 0}, "meta": {"label": {"en": "Boning Channel Template: seam allowance", "es": "Plantilla de canal de ballenas: margen de costura"}}},
+  {"id": "placement_guide_notches", "type": "notches", "inputs": {"piece": "placement_guide_allowance"}, "params": {"marks": [["guide", {"expr": "1 - end_clear_2 / run_length"}, "stay end"], ["guide", {"expr": "1 - y_hi / run_length"}, "stay end"]]}, "meta": {"label": {"en": "Boning Channel Template: notches", "es": "Plantilla de canal de ballenas: piquetes"}}},
+  {"id": "placement_guide_grain", "type": "grain_line", "inputs": {"piece": "placement_guide_notches"}, "params": {"start": [{"expr": "strip_width * 0.5"}, {"expr": "run_length * 0.15"}], "end": [{"expr": "strip_width * 0.5"}, {"expr": "run_length * 0.85"}]}, "meta": {"label": {"en": "Boning Channel Template: grain line", "es": "Plantilla de canal de ballenas: hilo de la tela"}}},
+  {"id": "placement_guide_channel_stitch_left", "type": "marking", "inputs": {"piece": "placement_guide_grain"}, "params": {"label": "channel-stitch-left", "kind": "marking", "points": [[{"expr": "channel_pitch_2 * (i + 0.5) - half"}, {"expr": "end_clear_2"}], [{"expr": "channel_pitch_2 * (i + 0.5) - half"}, {"expr": "y_hi"}]], "copies": {"expr": "step"}}, "meta": {"label": {"en": "Boning Channel Template: left channel stitch", "es": "Plantilla de canal de ballenas: puntada izquierda de canal"}}},
+  {"id": "placement_guide_channel_stitch_right", "type": "marking", "inputs": {"piece": "placement_guide_channel_stitch_left"}, "params": {"label": "channel-stitch-right", "kind": "marking", "points": [[{"expr": "channel_pitch_2 * (i + 0.5) + half"}, {"expr": "end_clear_2"}], [{"expr": "channel_pitch_2 * (i + 0.5) + half"}, {"expr": "y_hi"}]], "copies": {"expr": "step"}}, "meta": {"label": {"en": "Boning Channel Template: right channel stitch", "es": "Plantilla de canal de ballenas: puntada derecha de canal"}}},
+  {"id": "placement_guide_stay_end_low", "type": "marking", "inputs": {"piece": "placement_guide_channel_stitch_right"}, "params": {"label": "stay-end-low", "kind": "drill", "points": [[{"expr": "channel_pitch_2 * (i + 0.5) - half"}, {"expr": "end_clear_2"}], [{"expr": "channel_pitch_2 * (i + 0.5) + half"}, {"expr": "end_clear_2"}]], "copies": {"expr": "step"}}, "meta": {"label": {"en": "Boning Channel Template: low stay end", "es": "Plantilla de canal de ballenas: extremo bajo de refuerzo"}}},
+  {"id": "placement_guide_stay_end_high", "type": "marking", "inputs": {"piece": "placement_guide_stay_end_low"}, "params": {"label": "stay-end-high", "kind": "drill", "points": [[{"expr": "channel_pitch_2 * (i + 0.5) - half"}, {"expr": "y_hi"}], [{"expr": "channel_pitch_2 * (i + 0.5) + half"}, {"expr": "y_hi"}]], "copies": {"expr": "step"}}, "meta": {"label": {"en": "Boning Channel Template: high stay end", "es": "Plantilla de canal de ballenas: extremo alto de refuerzo"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "boning-channel", "entries": [[["stay_length_mm"], ["round", {"expr": "stay_length_2"}, 1]], [["stay_width_mm"], ["round", {"expr": "stay_width_2"}, 2]], [["channel_width_mm"], ["round", {"expr": "channel_width"}, 2]], [["stay_count"], ["whole", {"expr": "stay_count_2"}]], [["total_boning_mm"], ["round", {"expr": "stay_length_2 * stay_count_2"}, 1]], [["hardware"], "solid geometry delegated to Yantra4D (see manifest notion.hardware_ref -> boning-stay)"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "placement-guide": "placement_guide_stay_end_high"
+ }
+}

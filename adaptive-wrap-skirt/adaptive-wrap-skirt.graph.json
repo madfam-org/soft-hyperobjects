@@ -1,0 +1,63 @@
+{
+ "version": "1.2.0",
+ "kernel": "soft",
+ "units": "mm",
+ "meta": {"title": "Adaptive Wrap Skirt"},
+ "parameters": {
+  "waist_girth": {"default": 780},
+  "hip_girth": {"default": 980},
+  "skirt_length": {"default": 620},
+  "wrap_overlap": {"default": 280},
+  "band_height": {"default": 45},
+  "clasps": {"default": 3}
+ },
+ "derived": [
+  {"id": "wrap_overlap_2", "expr": "max(150, min(wrap_overlap, 450))"},
+  {"id": "hip_girth_2", "expr": "max(650, min(hip_girth, 1500))"},
+  {"id": "PANEL_W", "expr": "hip_girth_2 + wrap_overlap_2"},
+  {"id": "hem_w", "expr": "PANEL_W + 120"},
+  {"id": "skirt_length_2", "expr": "max(300, min(skirt_length, 1100))"},
+  {"id": "waist_girth_2", "expr": "max(550, min(waist_girth, 1400))"},
+  {"id": "band_len", "expr": "waist_girth_2 + wrap_overlap_2 + 40"},
+  {"id": "band_height_2", "expr": "max(25, min(band_height, 90))"},
+  {"id": "h_2", "expr": "band_height_2 * 2"},
+  {"id": "clasps_2", "expr": "max(2, min(clasps, 8))"}
+ ],
+ "nodes": [
+  {"id": "panel_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Wrap panel: corner", "es": "Panel cruzado: esquina"}}},
+  {"id": "panel_corner_2", "type": "point", "params": {"x": {"expr": "hem_w"}, "y": 0}, "meta": {"label": {"en": "Wrap panel: corner 2", "es": "Panel cruzado: esquina 2"}}},
+  {"id": "panel_hem", "type": "line", "inputs": {"from": "panel_corner", "to": "panel_corner_2"}, "params": {"name": "hem"}, "meta": {"label": {"en": "Wrap panel: hem", "es": "Panel cruzado: dobladillo"}}},
+  {"id": "panel_corner_3", "type": "point", "params": {"x": {"expr": "PANEL_W"}, "y": {"expr": "skirt_length_2"}}, "meta": {"label": {"en": "Wrap panel: corner 3", "es": "Panel cruzado: esquina 3"}}},
+  {"id": "panel_end", "type": "line", "inputs": {"from": "panel_corner_2", "to": "panel_corner_3"}, "params": {"name": "end"}, "meta": {"label": {"en": "Wrap panel: end", "es": "Panel cruzado: extremo"}}},
+  {"id": "panel_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "skirt_length_2"}}, "meta": {"label": {"en": "Wrap panel: corner 4", "es": "Panel cruzado: esquina 4"}}},
+  {"id": "panel_waist", "type": "line", "inputs": {"from": "panel_corner_3", "to": "panel_corner_4"}, "params": {"name": "waist"}, "meta": {"label": {"en": "Wrap panel: waist", "es": "Panel cruzado: cintura"}}},
+  {"id": "panel_start", "type": "line", "inputs": {"from": "panel_corner_4", "to": "panel_corner"}, "params": {"name": "start"}, "meta": {"label": {"en": "Wrap panel: start", "es": "Panel cruzado: inicio"}}},
+  {"id": "panel", "type": "piece", "inputs": {"edge_1": "panel_hem", "edge_2": "panel_end", "edge_3": "panel_waist", "edge_4": "panel_start"}, "params": {"name": "panel", "label": "Wrap Panel"}, "meta": {"label": {"en": "Wrap panel: outline", "es": "Panel cruzado: contorno"}}},
+  {"id": "panel_allowance", "type": "seam_allowance", "inputs": {"piece": "panel"}, "params": {"width": 12, "edges": [["hem", 25]]}, "meta": {"label": {"en": "Wrap panel: seam allowance", "es": "Panel cruzado: margen de costura"}}},
+  {"id": "panel_notches", "type": "notches", "inputs": {"piece": "panel_allowance"}, "params": {"marks": [["waist", {"expr": "1 - hip_girth_2 / PANEL_W"}, "wrap point"]]}, "meta": {"label": {"en": "Wrap panel: notches", "es": "Panel cruzado: piquetes"}}},
+  {"id": "panel_grain", "type": "grain_line", "inputs": {"piece": "panel_notches"}, "params": {"start": [{"expr": "PANEL_W * 0.3"}, 80], "end": [{"expr": "PANEL_W * 0.3"}, {"expr": "skirt_length_2 - 80"}]}, "meta": {"label": {"en": "Wrap panel: grain line", "es": "Panel cruzado: hilo de la tela"}}},
+  {"id": "band_corner", "type": "point", "params": {"x": 0, "y": 0}, "meta": {"label": {"en": "Waistband: corner", "es": "Pretina: esquina"}}},
+  {"id": "band_corner_2", "type": "point", "params": {"x": {"expr": "band_len"}, "y": 0}, "meta": {"label": {"en": "Waistband: corner 2", "es": "Pretina: esquina 2"}}},
+  {"id": "band_attach", "type": "line", "inputs": {"from": "band_corner", "to": "band_corner_2"}, "params": {"name": "attach"}, "meta": {"label": {"en": "Waistband: join", "es": "Pretina: unión"}}},
+  {"id": "band_corner_3", "type": "point", "params": {"x": {"expr": "band_len"}, "y": {"expr": "h_2"}}, "meta": {"label": {"en": "Waistband: corner 3", "es": "Pretina: esquina 3"}}},
+  {"id": "band_end_b", "type": "line", "inputs": {"from": "band_corner_2", "to": "band_corner_3"}, "params": {"name": "end_b"}, "meta": {"label": {"en": "Waistband: end B", "es": "Pretina: extremo B"}}},
+  {"id": "band_corner_4", "type": "point", "params": {"x": 0, "y": {"expr": "h_2"}}, "meta": {"label": {"en": "Waistband: corner 4", "es": "Pretina: esquina 4"}}},
+  {"id": "band_fold", "type": "line", "inputs": {"from": "band_corner_3", "to": "band_corner_4"}, "params": {"name": "fold"}, "meta": {"label": {"en": "Waistband: fold", "es": "Pretina: doblez"}}},
+  {"id": "band_end_a", "type": "line", "inputs": {"from": "band_corner_4", "to": "band_corner"}, "params": {"name": "end_a"}, "meta": {"label": {"en": "Waistband: end A", "es": "Pretina: extremo A"}}},
+  {"id": "band", "type": "piece", "inputs": {"edge_1": "band_attach", "edge_2": "band_end_b", "edge_3": "band_fold", "edge_4": "band_end_a"}, "params": {"name": "band", "label": "Waistband (magnetic clasps)"}, "meta": {"label": {"en": "Waistband: outline", "es": "Pretina: contorno"}}},
+  {"id": "band_allowance", "type": "seam_allowance", "inputs": {"piece": "band"}, "params": {"width": 12}, "meta": {"label": {"en": "Waistband: seam allowance", "es": "Pretina: margen de costura"}}},
+  {"id": "band_notches", "type": "notches", "inputs": {"piece": "band_allowance"}, "params": {"marks": [["attach", {"expr": "waist_girth_2 / band_len"}, "wrap point"]]}, "meta": {"label": {"en": "Waistband: notches", "es": "Pretina: piquetes"}}},
+  {"id": "band_grain", "type": "grain_line", "inputs": {"piece": "band_notches"}, "params": {"start": [{"expr": "band_len * 0.2"}, {"expr": "h_2 / 2"}], "end": [{"expr": "band_len * 0.8"}, {"expr": "h_2 / 2"}]}, "meta": {"label": {"en": "Waistband: grain line", "es": "Pretina: hilo de la tela"}}},
+  {"id": "band_clasp_mark", "type": "marking", "inputs": {"piece": "band_grain"}, "params": {"label": "clasp-mark", "kind": "drill", "points": [[{"expr": "waist_girth_2 + wrap_overlap_2 * (i / max(clasps_2 - 1, 1)) - 5"}, {"expr": "band_height_2"}], [{"expr": "waist_girth_2 + wrap_overlap_2 * (i / max(clasps_2 - 1, 1)) + 5"}, {"expr": "band_height_2"}]], "copies": {"expr": "max(clasps_2, 0)"}}, "meta": {"label": {"en": "Waistband: clasp mark", "es": "Pretina: marca de broche"}}},
+  {"id": "band_area", "type": "area", "inputs": {"piece": "band"}, "meta": {"label": {"en": "Waistband: area", "es": "Pretina: área"}}},
+  {"id": "panel_area", "type": "area", "inputs": {"piece": "panel"}, "meta": {"label": {"en": "Wrap panel: area", "es": "Panel cruzado: área"}}},
+  {"id": "total_area", "type": "value", "inputs": {"a": "band_area", "b": "panel_area"}, "params": {"value": {"expr": "b + a"}}, "meta": {"label": {"en": "Total area", "es": "Área total"}}},
+  {"id": "marker_len", "type": "value", "inputs": {"a": "total_area"}, "params": {"value": {"expr": "a / 1050"}}, "meta": {"label": {"en": "Marker length", "es": "Largo de trazo"}}},
+  {"id": "materials", "type": "materials", "inputs": {"a": "marker_len"}, "params": {"lines": [["medium woven (skirt-weight)", ["whole", {"expr": "round(a / 10) * 10"}], "mm_length", "≈ at 1500 mm width, 70% marker."], ["magnetic clasps", ["whole", {"expr": "clasps_2"}], "sets", "Yantra4D magnetic-clasp (see notion.hardware_ref) at the wrap overlap."], ["all-purpose thread", 1, "spool", "no ties, no buttons."]]}, "meta": {"label": {"en": "Materials", "es": "Materiales"}}},
+  {"id": "facts", "type": "facts", "params": {"pattern": "adaptive-wrap-skirt", "entries": [[["fc200_rank"], 150], [["family"], "skirts"], [["fabric_hint"], "popelina-algodon"], [["adaptive_note"], "A wrap skirt that closes with magnetic clasps instead of ties or buttons, so it fastens one-handed, seated, or with limited fine-motor control. Clasp positions are marked at the wrap overlap; the printable clasp is the Yantra4D solid."], [["hardware"], "wrap closure via Yantra4D (notion.hardware_ref -> magnetic-clasp)"]]}, "meta": {"label": {"en": "About this pattern", "es": "Datos del patrón"}}}
+ ],
+ "outputs": {
+  "panel": "panel_grain",
+  "band": "band_clasp_mark"
+ }
+}
