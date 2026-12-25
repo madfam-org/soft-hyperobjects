@@ -1,0 +1,52 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 500},
+  "width": {"default": 70}
+ },
+ "derived": [
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "gy", "expr": "((0 < width ? 0 : width) + width) / 2"},
+  {"id": "xmax", "expr": "length * 0.45"},
+  {"id": "ymax", "expr": "width * 0.12"},
+  {"id": "xmin_2", "expr": "0 < xmax ? 0 : xmax"},
+  {"id": "gx_2", "expr": "(xmin_2 + xmax) / 2"},
+  {"id": "span_2", "expr": "(xmax - xmin_2) * 0.1"},
+  {"id": "ymin", "expr": "0 < ymax ? 0 : ymax"},
+  {"id": "gy_2", "expr": "(ymin + ymax) / 2"}
+ ],
+ "nodes": [
+  {"id": "mesh_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "mesh_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "mesh_e0_line"}},
+  {"id": "mesh_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "mesh_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "mesh_e1_line"}},
+  {"id": "mesh_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width"}], "end": [0, {"expr": "width"}]}, "inputs": {}},
+  {"id": "mesh_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "mesh_e2_line"}},
+  {"id": "mesh_e3_line", "type": "line", "params": {"start": [0, {"expr": "width"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "mesh_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "mesh_e3_line"}},
+  {"id": "mesh_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[0, {"expr": "width * 0.2"}], [{"expr": "length"}, {"expr": "width * 0.2"}]]}, "inputs": {}},
+  {"id": "mesh_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "mesh_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "mesh", "type": "piece", "params": {"name": "mesh", "label": "mesh", "seam_allowance": 0}, "inputs": {"edge_1": "mesh_e0", "edge_2": "mesh_e1", "edge_3": "mesh_e2", "edge_4": "mesh_e3", "internal_1": "mesh_mark_0", "grainline_1": "mesh_grainline", "cut_1": "mesh_cut"}},
+  {"id": "binding_e0_line", "type": "line", "params": {"end": [{"expr": "xmax"}, 0]}, "inputs": {}},
+  {"id": "binding_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "binding_e0_line"}},
+  {"id": "binding_e1_line", "type": "line", "params": {"start": [{"expr": "xmax"}, 0], "end": [{"expr": "xmax"}, {"expr": "ymax"}]}, "inputs": {}},
+  {"id": "binding_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "binding_e1_line"}},
+  {"id": "binding_e2_line", "type": "line", "params": {"start": [{"expr": "xmax"}, {"expr": "ymax"}], "end": [0, {"expr": "ymax"}]}, "inputs": {}},
+  {"id": "binding_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "binding_e2_line"}},
+  {"id": "binding_e3_line", "type": "line", "params": {"start": [0, {"expr": "ymax"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "binding_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "binding_e3_line"}},
+  {"id": "binding_grainline", "type": "grainline", "params": {"start": [{"expr": "gx_2 - span_2"}, {"expr": "gy_2"}], "end": [{"expr": "gx_2 + span_2"}, {"expr": "gy_2"}]}, "inputs": {}},
+  {"id": "binding", "type": "piece", "params": {"name": "binding", "label": "binding", "seam_allowance": 2}, "inputs": {"edge_1": "binding_e0", "edge_2": "binding_e1", "edge_3": "binding_e2", "edge_4": "binding_e3", "grainline_1": "binding_grainline", "cut_1": "mesh_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "mesh"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "binding"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Gather the mesh along the marked line onto the shorter binding. The 2.22 gathering ratio is intentional; the gathered seam is a manual operation, not a matched-edge claim."], ["dispatch", ["object", ["target_piece", "pattern"], ["scope", "full-set"], ["full_set_seams_verified", 0], ["exported_seams", 0], ["cross_piece_seams_excluded", 0], ["bom_scope", "full-assembly"]]]]}, "inputs": {}},
+  {"id": "ruffled_mesh_collar", "type": "pattern", "params": {"name": "ruffled-mesh-collar"}, "inputs": {"piece_1": "mesh", "piece_2": "binding", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"mesh": "mesh", "binding": "binding", "pattern": "ruffled_mesh_collar"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "aadc1d34444a703b9e8161dc06301da94e152656df0c23f008c98ba8a72bb738"}]}
+}

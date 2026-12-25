@@ -1,0 +1,48 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "panel_width": {"default": 520},
+  "panel_length": {"default": 900},
+  "neck_girth": {"default": 400},
+  "neck_scoop": {"default": 90},
+  "shoulder_run": {"default": 140},
+  "fringe_depth": {"default": 60},
+  "seam_allowance": {"default": 12}
+ },
+ "derived": [
+  {"id": "neck_q", "expr": "neck_girth / 4"},
+  {"id": "calc", "expr": "panel_width - neck_q - 20"},
+  {"id": "srun", "expr": "shoulder_run < calc ? shoulder_run : calc"},
+  {"id": "calc_2", "expr": "panel_length * 0.4"},
+  {"id": "nscoop", "expr": "neck_scoop < calc_2 ? neck_scoop : calc_2"},
+  {"id": "calc_3", "expr": "panel_length - nscoop"}
+ ],
+ "nodes": [
+  {"id": "panel_centre_back_line", "type": "line", "params": {"end": [0, {"expr": "panel_length"}]}, "inputs": {}},
+  {"id": "panel_centre_back", "type": "edge", "params": {"name": "centre_back"}, "inputs": {"curve_1": "panel_centre_back_line"}},
+  {"id": "panel_shoulder_line", "type": "line", "params": {"start": [0, {"expr": "panel_length"}], "end": [{"expr": "srun"}, {"expr": "panel_length"}]}, "inputs": {}},
+  {"id": "panel_shoulder", "type": "edge", "params": {"name": "shoulder"}, "inputs": {"curve_1": "panel_shoulder_line"}},
+  {"id": "panel_neck_curve_through", "type": "curve_through", "params": {"start": [{"expr": "srun"}, {"expr": "panel_length"}], "end": [{"expr": "panel_width"}, {"expr": "calc_3"}], "bulge": 0.12}, "inputs": {}},
+  {"id": "panel_neck", "type": "edge", "params": {"name": "neck"}, "inputs": {"curve_1": "panel_neck_curve_through"}},
+  {"id": "panel_front_line", "type": "line", "params": {"start": [{"expr": "panel_width"}, {"expr": "calc_3"}], "end": [{"expr": "panel_width"}, 0]}, "inputs": {}},
+  {"id": "panel_front", "type": "edge", "params": {"name": "front"}, "inputs": {"curve_1": "panel_front_line"}},
+  {"id": "panel_hem_line", "type": "line", "params": {"start": [{"expr": "panel_width"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "panel_hem", "type": "edge", "params": {"name": "hem"}, "inputs": {"curve_1": "panel_hem_line"}},
+  {"id": "panel_centre_back_notch", "type": "notch", "params": {"edge": "centre_back"}, "inputs": {}},
+  {"id": "panel_shoulder_point_notch", "type": "notch", "params": {"edge": "neck", "label": "shoulder point"}, "inputs": {}},
+  {"id": "panel_fringe_zone", "type": "internal", "params": {"label": "fringe zone", "points": [[0, {"expr": "fringe_depth"}], [{"expr": "panel_width"}, {"expr": "fringe_depth"}]], "when": {"expr": "fringe_depth > 0"}}, "inputs": {}},
+  {"id": "panel_grainline", "type": "grainline", "params": {"start": [{"expr": "panel_width * 0.3"}, 40], "end": [{"expr": "panel_width * 0.3"}, {"expr": "panel_length - 40"}]}, "inputs": {}},
+  {"id": "panel_cut", "type": "cut", "params": {"quantity": 2, "mirror": 1}, "inputs": {}},
+  {"id": "panel", "type": "piece", "params": {"name": "panel", "label": "Ruana panel", "seam_allowance": {"expr": "seam_allowance"}, "allowances": [["hem", {"expr": "seam_allowance > fringe_depth ? seam_allowance : fringe_depth"}], ["front", {"expr": "seam_allowance"}]]}, "inputs": {"edge_1": "panel_centre_back", "edge_2": "panel_shoulder", "edge_3": "panel_neck", "edge_4": "panel_front", "edge_5": "panel_hem", "notch_1": "panel_centre_back_notch", "notch_2": "panel_shoulder_point_notch", "internal_1": "panel_fringe_zone", "grainline_1": "panel_grainline", "cut_1": "panel_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["panel", "centre_back"]], "side_b": [["panel", "centre_back"]], "tolerance": 1}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "panel_centre_back", "edge_2": "panel_shoulder", "edge_3": "panel_neck", "edge_4": "panel_front", "edge_5": "panel_hem"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "alpaca / soft blanket knit"], ["qty", ["integer", ["formula", "round(a * 2 / 1275.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "at 1500 mm width, 85% marker (large rectangular panels nest efficiently). A soft, draping knit gives the ruana its fall."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "thread (wool)"], ["qty", 1], ["unit", "spool"], ["note", "one centre-back seam; the front edge and hem are finished or fringed"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 336], ["family", "knitwear"], ["lane", 4], ["fabric_hint", "wool-alpaca"], ["architecture", "open-front ruana: two mirrored rectangular panels joined at the centre back, shaped at the neckline, open down the front"], ["solved", ["object", ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_width"}]]], ["panel_length_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_length"}]]], ["neck_quarter_mm", ["number", ["formula", "round(a, 1)", {"expr": "neck_q"}]]], ["shoulder_run_mm", ["number", ["formula", "round(a, 1)", {"expr": "srun"}]]], ["neck_scoop_mm", ["number", ["formula", "round(a, 1)", {"expr": "nscoop"}]]], ["note", "the shoulder run is floored below the panel width less the neck quarter, and the neck scoop is clamped inside the panel, so the top corner never inverts at extremes"]]], ["hardware", "none — a ruana is open and unfastened"]]}, "inputs": {}},
+  {"id": "poncho_knit", "type": "pattern", "params": {"name": "poncho-knit"}, "inputs": {"piece_1": "panel", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"panel": "panel", "pattern": "poncho_knit"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "b8a7c39db6bc85b98cdf29ef83e60a79bf62311b0f4050de52372516a6731c3f"}]}
+}

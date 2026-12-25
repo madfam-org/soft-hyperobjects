@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 260},
+  "width": {"default": 30}
+ },
+ "derived": [
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "calc", "expr": "width * 0.5"},
+  {"id": "ymin", "expr": "0 < calc ? 0 : calc"},
+  {"id": "gy", "expr": "(ymin + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "ruffle_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "ruffle_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "ruffle_e0_line"}},
+  {"id": "ruffle_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width * 0.5"}]}, "inputs": {}},
+  {"id": "ruffle_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "ruffle_e1_line"}},
+  {"id": "ruffle_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width * 0.5"}], "end": [{"expr": "length * 0.75"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "ruffle_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "ruffle_e2_line"}},
+  {"id": "ruffle_e3_line", "type": "line", "params": {"start": [{"expr": "length * 0.75"}, {"expr": "width"}], "end": [{"expr": "length * 0.25"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "ruffle_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "ruffle_e3_line"}},
+  {"id": "ruffle_e4_line", "type": "line", "params": {"start": [{"expr": "length * 0.25"}, {"expr": "width"}], "end": [0, {"expr": "width * 0.5"}]}, "inputs": {}},
+  {"id": "ruffle_e4", "type": "edge", "params": {"name": "e4"}, "inputs": {"curve_1": "ruffle_e4_line"}},
+  {"id": "ruffle_e5_line", "type": "line", "params": {"start": [0, {"expr": "width * 0.5"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "ruffle_e5", "type": "edge", "params": {"name": "e5"}, "inputs": {"curve_1": "ruffle_e5_line"}},
+  {"id": "ruffle_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[0, {"expr": "width * 0.15"}], [{"expr": "length"}, {"expr": "width * 0.15"}]]}, "inputs": {}},
+  {"id": "ruffle_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "ruffle_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "ruffle", "type": "piece", "params": {"name": "ruffle", "label": "ruffle", "seam_allowance": 2}, "inputs": {"edge_1": "ruffle_e0", "edge_2": "ruffle_e1", "edge_3": "ruffle_e2", "edge_4": "ruffle_e3", "edge_5": "ruffle_e4", "edge_6": "ruffle_e5", "internal_1": "ruffle_mark_0", "grainline_1": "ruffle_grainline", "cut_1": "ruffle_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "ruffle"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Finish the outer edge. Gather along the marked line and coil the strip, securing layers by hand. The flat pattern does not predict a finished rosette diameter."]]}, "inputs": {}},
+  {"id": "gathered_rosette_strip", "type": "pattern", "params": {"name": "gathered-rosette-strip"}, "inputs": {"piece_1": "ruffle", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"ruffle": "ruffle", "pattern": "gathered_rosette_strip"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "f6d3880229a56c8a0dbb884bafe769fbc1cd51f3d0d124d194727e38d94317fb"}]}
+}

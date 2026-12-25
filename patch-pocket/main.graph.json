@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "pocket_width": {"default": 160},
+  "pocket_height": {"default": 180},
+  "corner_chamfer": {"default": 30},
+  "hem_facing": {"default": 25},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "calc", "expr": "(pocket_width < pocket_height ? pocket_width : pocket_height) / 3 - 0.5"},
+  {"id": "corner_chamfer_2", "expr": "corner_chamfer < calc ? corner_chamfer : calc"},
+  {"id": "calc_2", "expr": "pocket_width - corner_chamfer_2"}
+ ],
+ "nodes": [
+  {"id": "pocket_top_line", "type": "line", "params": {"start": [0, {"expr": "pocket_height"}], "end": [{"expr": "pocket_width"}, {"expr": "pocket_height"}]}, "inputs": {}},
+  {"id": "pocket_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "pocket_top_line"}},
+  {"id": "pocket_side_r_line", "type": "line", "params": {"start": [{"expr": "pocket_width"}, {"expr": "pocket_height"}], "end": [{"expr": "pocket_width"}, {"expr": "corner_chamfer_2"}]}, "inputs": {}},
+  {"id": "pocket_side_r", "type": "edge", "params": {"name": "side_r"}, "inputs": {"curve_1": "pocket_side_r_line"}},
+  {"id": "pocket_chamfer_r_line", "type": "line", "params": {"start": [{"expr": "pocket_width"}, {"expr": "corner_chamfer_2"}], "end": [{"expr": "calc_2"}, 0]}, "inputs": {}},
+  {"id": "pocket_chamfer_r", "type": "edge", "params": {"name": "chamfer_r"}, "inputs": {"curve_1": "pocket_chamfer_r_line"}},
+  {"id": "pocket_bottom_line", "type": "line", "params": {"start": [{"expr": "calc_2"}, 0], "end": [{"expr": "corner_chamfer_2"}, 0]}, "inputs": {}},
+  {"id": "pocket_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "pocket_bottom_line"}},
+  {"id": "pocket_chamfer_l_line", "type": "line", "params": {"start": [{"expr": "corner_chamfer_2"}, 0], "end": [0, {"expr": "corner_chamfer_2"}]}, "inputs": {}},
+  {"id": "pocket_chamfer_l", "type": "edge", "params": {"name": "chamfer_l"}, "inputs": {"curve_1": "pocket_chamfer_l_line"}},
+  {"id": "pocket_side_l_line", "type": "line", "params": {"start": [0, {"expr": "corner_chamfer_2"}], "end": [0, {"expr": "pocket_height"}]}, "inputs": {}},
+  {"id": "pocket_side_l", "type": "edge", "params": {"name": "side_l"}, "inputs": {"curve_1": "pocket_side_l_line"}},
+  {"id": "pocket_center_match_notch", "type": "notch", "params": {"edge": "top", "label": "center match"}, "inputs": {}},
+  {"id": "pocket_topstitch_guide", "type": "internal", "params": {"label": "topstitch guide", "points": [[{"expr": "pocket_width - 8"}, {"expr": "pocket_height"}], [{"expr": "pocket_width - 8"}, 8], [8, 8], [8, {"expr": "pocket_height"}]]}, "inputs": {}},
+  {"id": "pocket_grainline", "type": "grainline", "params": {"start": [{"expr": "pocket_width / 2"}, {"expr": "pocket_height * 0.15"}], "end": [{"expr": "pocket_width / 2"}, {"expr": "pocket_height * 0.85"}]}, "inputs": {}},
+  {"id": "pocket_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "pocket", "type": "piece", "params": {"name": "pocket", "label": "Patch Pocket", "seam_allowance": {"expr": "seam_allowance"}, "allowances": [["top", {"expr": "hem_facing"}]]}, "inputs": {"edge_1": "pocket_top", "edge_2": "pocket_side_r", "edge_3": "pocket_chamfer_r", "edge_4": "pocket_bottom", "edge_5": "pocket_chamfer_l", "edge_6": "pocket_side_l", "notch_1": "pocket_center_match_notch", "internal_1": "pocket_topstitch_guide", "grainline_1": "pocket_grainline", "cut_1": "pocket_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["enabler", true], ["interface", "pocket"]]}, "inputs": {}},
+  {"id": "patch_pocket", "type": "pattern", "params": {"name": "patch-pocket"}, "inputs": {"piece_1": "pocket", "notes_1": "notes"}}
+ ],
+ "outputs": {"pocket": "pocket", "pattern": "patch_pocket"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "cfc3e07c18699b8179e17fd8a8d26f781f9d124dbea600ac34db9b0d3827807d"}]}
+}

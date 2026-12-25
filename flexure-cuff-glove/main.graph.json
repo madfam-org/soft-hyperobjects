@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "hand_length": {"default": 190},
+  "hand_width": {"default": 100},
+  "wrist_girth": {"default": 170},
+  "cuff_ease": {"default": 20},
+  "cuff_height": {"default": 70},
+  "wall": {"default": 1.0},
+  "seam_allowance": {"default": 6}
+ },
+ "derived": [
+  {"id": "cuff_circ", "expr": "wrist_girth + cuff_ease"},
+  {"id": "wrist_w", "expr": "cuff_circ / 2"},
+  {"id": "calc", "expr": "-wrist_w / 2"},
+  {"id": "calc_2", "expr": "wrist_w / 2"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"start": [{"expr": "calc"}, 0], "end": [{"expr": "calc_2"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_side_r_polyline", "type": "polyline", "params": {"points": [[{"expr": "calc_2"}, 0], [{"expr": "hand_width / 2"}, 0], [{"expr": "hand_width / 2"}, {"expr": "hand_length * 0.75"}]]}, "inputs": {}},
+  {"id": "placement_guide_side_r", "type": "edge", "params": {"name": "side_r"}, "inputs": {"curve_1": "placement_guide_side_r_polyline"}},
+  {"id": "placement_guide_fingers_curve_through", "type": "curve_through", "params": {"start": [{"expr": "hand_width / 2"}, {"expr": "hand_length * 0.75"}], "end": [{"expr": "hand_width * 0.3"}, {"expr": "hand_length"}], "bulge": 0.1}, "inputs": {}},
+  {"id": "placement_guide_fingers_curve_through_2", "type": "curve_through", "params": {"start": [{"expr": "hand_width * 0.3"}, {"expr": "hand_length"}], "end": [{"expr": "-hand_width * 0.3"}, {"expr": "hand_length"}], "bulge": 0.18}, "inputs": {}},
+  {"id": "placement_guide_fingers_curve_through_3", "type": "curve_through", "params": {"start": [{"expr": "-hand_width * 0.3"}, {"expr": "hand_length"}], "end": [{"expr": "-hand_width / 2"}, {"expr": "hand_length * 0.75"}], "bulge": 0.1}, "inputs": {}},
+  {"id": "placement_guide_fingers", "type": "edge", "params": {"name": "fingers"}, "inputs": {"curve_1": "placement_guide_fingers_curve_through", "curve_2": "placement_guide_fingers_curve_through_2", "curve_3": "placement_guide_fingers_curve_through_3"}},
+  {"id": "placement_guide_side_l_polyline", "type": "polyline", "params": {"points": [[{"expr": "-hand_width / 2"}, {"expr": "hand_length * 0.75"}], [{"expr": "-hand_width / 2"}, 0], [{"expr": "calc"}, 0]]}, "inputs": {}},
+  {"id": "placement_guide_side_l", "type": "edge", "params": {"name": "side_l"}, "inputs": {"curve_1": "placement_guide_side_l_polyline"}},
+  {"id": "placement_guide_knuckle_line", "type": "internal", "params": {"label": "knuckle line", "points": [[{"expr": "-hand_width / 2"}, {"expr": "hand_length * 0.75"}], [{"expr": "hand_width / 2"}, {"expr": "hand_length * 0.75"}]]}, "inputs": {}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [0, 20], "end": [0, {"expr": "hand_length - 20"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {"quantity": 2, "mirror": 1}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Flexure-Cuff Glove Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_side_r", "edge_3": "placement_guide_fingers", "edge_4": "placement_guide_side_l", "internal_1": "placement_guide_knuckle_line", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 345], ["family", "am_fashion"], ["lane", 5], ["hand_length_mm", ["number", ["formula", "round(a, 1)", {"expr": "hand_length"}]]], ["hand_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "hand_width"}]]], ["cuff_circum_mm", ["number", ["formula", "round(a, 1)", {"expr": "cuff_circ"}]]], ["cuff_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "cuff_height"}]]], ["wall_mm", ["number", {"expr": "wall"}]], ["wrist_edge_mm", ["number", ["formula", "round(a, 1)", {"expr": "wrist_w"}]]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A) cuff; soft glove body"], ["hardware", "flexure cuff delegated to Yantra4D (notion.hardware_ref -> tpu-flexure-cuff)"], ["note", "the cuff circumference is DERIVED from the wrist girth + ease and floored; the wrist edge is the sewn seam the printed cuff attaches to"]]}, "inputs": {}},
+  {"id": "flexure_cuff_glove", "type": "pattern", "params": {"name": "flexure-cuff-glove"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "flexure_cuff_glove"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "2296d9d22b533ba9081482e859df8053c83f1215d0551e41292d337fac04d778"}]}
+}

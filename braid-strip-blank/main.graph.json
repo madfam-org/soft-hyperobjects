@@ -1,0 +1,36 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 240},
+  "width": {"default": 30}
+ },
+ "derived": [
+  {"id": "calc", "expr": "2 * width / 3"},
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "gy", "expr": "((0 < width ? 0 : width) + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "blank_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "blank_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "blank_e0_line"}},
+  {"id": "blank_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "blank_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "blank_e1_line"}},
+  {"id": "blank_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width"}], "end": [0, {"expr": "width"}]}, "inputs": {}},
+  {"id": "blank_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "blank_e2_line"}},
+  {"id": "blank_e3_line", "type": "line", "params": {"start": [0, {"expr": "width"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "blank_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "blank_e3_line"}},
+  {"id": "blank_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[{"expr": "length * 0.08"}, {"expr": "width / 3"}], [{"expr": "length"}, {"expr": "width / 3"}]]}, "inputs": {}},
+  {"id": "blank_mark_1", "type": "internal", "params": {"label": "mark-1", "points": [[{"expr": "length * 0.08"}, {"expr": "calc"}], [{"expr": "length"}, {"expr": "calc"}]]}, "inputs": {}},
+  {"id": "blank_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "blank_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "blank", "type": "piece", "params": {"name": "blank", "label": "blank", "seam_allowance": 0}, "inputs": {"edge_1": "blank_e0", "edge_2": "blank_e1", "edge_3": "blank_e2", "edge_4": "blank_e3", "internal_1": "blank_mark_0", "internal_2": "blank_mark_1", "grainline_1": "blank_grainline", "cut_1": "blank_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "blank"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Cut the two marked longitudinal slits, preserving the common head. Braid three strips below the head. This blank does not solve the shortened finished length or termination."]]}, "inputs": {}},
+  {"id": "braid_strip_blank", "type": "pattern", "params": {"name": "braid-strip-blank"}, "inputs": {"piece_1": "blank", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"blank": "blank", "pattern": "braid_strip_blank"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "53af5a457b8820e10bb0c4c9e641f7ac00550b223a04c7e84bbc8dfee3508795"}]}
+}

@@ -1,0 +1,44 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "shoulder_width": {"default": 380},
+  "back_length": {"default": 420},
+  "strap_width": {"default": 45},
+  "spine_width": {"default": 60},
+  "wall": {"default": 1.4},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "shoulder_half", "expr": "shoulder_width / 2"},
+  {"id": "calc", "expr": "shoulder_half - 30"},
+  {"id": "strap_w", "expr": "strap_width < calc ? strap_width : calc"},
+  {"id": "calc_2", "expr": "shoulder_half - strap_w - 5"},
+  {"id": "spine_half", "expr": "(spine_width < calc_2 ? spine_width : calc_2) / 2"},
+  {"id": "calc_3", "expr": "spine_half + 8 + strap_w"},
+  {"id": "calc_4", "expr": "shoulder_half * 0.7"},
+  {"id": "calc_5", "expr": "spine_half * 0.5"},
+  {"id": "calc_6", "expr": "spine_half + strap_w * 0.5"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"start": [{"expr": "spine_half"}, 0], "end": [{"expr": "spine_half"}, {"expr": "back_length"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_shoulder_line", "type": "line", "params": {"start": [{"expr": "spine_half"}, {"expr": "back_length"}], "end": [{"expr": "calc_3"}, {"expr": "back_length"}]}, "inputs": {}},
+  {"id": "placement_guide_shoulder", "type": "edge", "params": {"name": "shoulder"}, "inputs": {"curve_1": "placement_guide_shoulder_line"}},
+  {"id": "placement_guide_strap_out_polyline", "type": "polyline", "params": {"points": [[{"expr": "calc_3"}, {"expr": "back_length"}], [{"expr": "shoulder_half"}, {"expr": "back_length * 0.35"}], [{"expr": "calc_4"}, 0]]}, "inputs": {}},
+  {"id": "placement_guide_strap_out", "type": "edge", "params": {"name": "strap_out"}, "inputs": {"curve_1": "placement_guide_strap_out_polyline"}},
+  {"id": "placement_guide_waist_line", "type": "line", "params": {"start": [{"expr": "calc_4"}, 0], "end": [{"expr": "spine_half"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_waist", "type": "edge", "params": {"name": "waist"}, "inputs": {"curve_1": "placement_guide_waist_line"}},
+  {"id": "placement_guide_spine_band", "type": "internal", "params": {"label": "spine band", "points": [[{"expr": "calc_5"}, 10], [{"expr": "calc_5"}, {"expr": "back_length - 10"}]]}, "inputs": {}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_6"}, 20], "end": [{"expr": "calc_6"}, {"expr": "back_length - 20"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {"quantity": 2, "mirror": 1}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Flexure-Spine Harness Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_shoulder", "edge_3": "placement_guide_strap_out", "edge_4": "placement_guide_waist", "internal_1": "placement_guide_spine_band", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["placement-guide", "guide"]], "side_b": [["placement-guide", "guide"]], "tolerance": 1}, "inputs": {}},
+  {"id": "value", "type": "value", "params": {"value": ["formula", "round(a, 1)", {"expr": "back_length"}]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 351], ["family", "am_fashion"], ["lane", 5], ["shoulder_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "shoulder_width"}]]], ["back_length_mm", ["number", {"input": "n1"}]], ["strap_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "strap_w"}]]], ["spine_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "spine_half"}]]], ["spine_len_mm", ["number", {"input": "n1"}]], ["spine_band_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "spine_width"}]]], ["wall_mm", ["number", {"expr": "wall"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A) spine band; webbing straps"], ["hardware", "flexure spine band delegated to Yantra4D (notion.hardware_ref -> tpu-flexure-cuff, straight band)"], ["note", "the strap width is floored below half the shoulder so the straps clear the centre spine; the spine band length is DERIVED from the back length"]]}, "inputs": {"n1": "value"}},
+  {"id": "flexure_spine_harness", "type": "pattern", "params": {"name": "flexure-spine-harness"}, "inputs": {"piece_1": "placement_guide", "seam_1": "seam", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "flexure_spine_harness"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "4039546d8420ab798d56bd35dd09cfe9e74f692288d8a9a31cc278bb915f3e60"}]}
+}

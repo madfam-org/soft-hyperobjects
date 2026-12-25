@@ -1,0 +1,42 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "head_girth": {"default": 570},
+  "beanie_height": {"default": 240},
+  "brim_fold": {"default": 60},
+  "neg_ease": {"default": 40}
+ },
+ "derived": [
+  {"id": "h", "expr": "beanie_height + brim_fold"},
+  {"id": "half", "expr": "((head_girth < 660 ? head_girth : 660) - neg_ease) / 2"},
+  {"id": "calc", "expr": "h - 20"},
+  {"id": "calc_2", "expr": "half * 0.5"}
+ ],
+ "nodes": [
+  {"id": "panel_center_back_line", "type": "line", "params": {"end": [0, {"expr": "h"}]}, "inputs": {}},
+  {"id": "panel_center_back", "type": "edge", "params": {"name": "center_back"}, "inputs": {"curve_1": "panel_center_back_line"}},
+  {"id": "panel_crown_line", "type": "line", "params": {"start": [0, {"expr": "h"}], "end": [{"expr": "half"}, {"expr": "h"}]}, "inputs": {}},
+  {"id": "panel_crown", "type": "edge", "params": {"name": "crown"}, "inputs": {"curve_1": "panel_crown_line"}},
+  {"id": "panel_join_line", "type": "line", "params": {"start": [{"expr": "half"}, {"expr": "h"}], "end": [{"expr": "half"}, 0]}, "inputs": {}},
+  {"id": "panel_join", "type": "edge", "params": {"name": "join"}, "inputs": {"curve_1": "panel_join_line"}},
+  {"id": "panel_brim_line", "type": "line", "params": {"start": [{"expr": "half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "panel_brim", "type": "edge", "params": {"name": "brim"}, "inputs": {"curve_1": "panel_brim_line"}},
+  {"id": "panel_join_notch", "type": "notch", "params": {"edge": "crown", "at": 1, "label": "join"}, "inputs": {}},
+  {"id": "panel_join_notch_2", "type": "notch", "params": {"edge": "brim", "at": 0, "label": "join"}, "inputs": {}},
+  {"id": "panel_brim_fold", "type": "internal", "params": {"label": "brim-fold", "kind": "fold", "points": [[0, {"expr": "brim_fold"}], [{"expr": "half"}, {"expr": "brim_fold"}]]}, "inputs": {}},
+  {"id": "panel_crown_gather", "type": "internal", "params": {"label": "crown-gather", "points": [[0, {"expr": "calc"}], [{"expr": "half"}, {"expr": "calc"}]]}, "inputs": {}},
+  {"id": "panel_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_2"}, 20], "end": [{"expr": "calc_2"}, {"expr": "calc"}]}, "inputs": {}},
+  {"id": "panel_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "center_back", "mirror": 1}, "inputs": {}},
+  {"id": "panel", "type": "piece", "params": {"name": "panel", "label": "Beanie panel"}, "inputs": {"edge_1": "panel_center_back", "edge_2": "panel_crown", "edge_3": "panel_join", "edge_4": "panel_brim", "notch_1": "panel_join_notch", "notch_2": "panel_join_notch_2", "internal_1": "panel_brim_fold", "internal_2": "panel_crown_gather", "grainline_1": "panel_grainline", "cut_1": "panel_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["panel", "join"]], "side_b": [["panel", "center_back"]], "tolerance": 1}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "panel_center_back", "edge_2": "panel_crown", "edge_3": "panel_join", "edge_4": "panel_brim"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "rib knit or stretch jersey"], ["qty", ["integer", ["formula", "round(a * 2.0 / 1312.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1600 mm width, 82% marker; negative ease means it MUST stretch to grip."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "ballpoint / stretch thread"], ["qty", 1], ["unit", "spool"], ["note", "one back seam; gather or dart the crown closed; fold the ribbed brim."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 191], ["family", "accessories"], ["fabric_hint", "punto-rib"], ["silhouette_note", "A knit stretch cap: one panel seamed up the back, gathered closed at the crown, with a folded ribbed brim. Cut with negative ease so it hugs the head; the back seam is a balanced self-seam."], ["solved", ["object", ["flat_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "half"}]]], ["neg_ease_mm", ["number", ["formula", "round(a, 1)", {"expr": "neg_ease"}]]]]]]}, "inputs": {}},
+  {"id": "beanie", "type": "pattern", "params": {"name": "beanie"}, "inputs": {"piece_1": "panel", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"panel": "panel", "pattern": "beanie"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "2a5edbd9195367cf480a72b59e923fdb75bac144588c38ac8c91be4376241f4d"}]}
+}

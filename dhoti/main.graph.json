@@ -1,0 +1,38 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "cloth_length": {"default": 4500},
+  "cloth_width": {"default": 1180},
+  "border_band": {"default": 60}
+ },
+ "derived": [
+  {"id": "calc", "expr": "cloth_length / 10"}
+ ],
+ "nodes": [
+  {"id": "length_start_line", "type": "line", "params": {"end": [0, {"expr": "cloth_width"}]}, "inputs": {}},
+  {"id": "length_start", "type": "edge", "params": {"name": "start"}, "inputs": {"curve_1": "length_start_line"}},
+  {"id": "length_selvedge_top_line", "type": "line", "params": {"start": [0, {"expr": "cloth_width"}], "end": [{"expr": "cloth_length"}, {"expr": "cloth_width"}]}, "inputs": {}},
+  {"id": "length_selvedge_top", "type": "edge", "params": {"name": "selvedge_top"}, "inputs": {"curve_1": "length_selvedge_top_line"}},
+  {"id": "length_end_line", "type": "line", "params": {"start": [{"expr": "cloth_length"}, {"expr": "cloth_width"}], "end": [{"expr": "cloth_length"}, 0]}, "inputs": {}},
+  {"id": "length_end", "type": "edge", "params": {"name": "end"}, "inputs": {"curve_1": "length_end_line"}},
+  {"id": "length_selvedge_bottom_line", "type": "line", "params": {"start": [{"expr": "cloth_length"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "length_selvedge_bottom", "type": "edge", "params": {"name": "selvedge_bottom"}, "inputs": {"curve_1": "length_selvedge_bottom_line"}},
+  {"id": "length_centre_wrap_notch", "type": "notch", "params": {"edge": "selvedge_bottom", "label": "centre wrap"}, "inputs": {}},
+  {"id": "length_border_lower", "type": "internal", "params": {"label": "border-lower", "points": [[0, {"expr": "border_band"}], [{"expr": "cloth_length"}, {"expr": "border_band"}]], "when": {"expr": "border_band > 0"}}, "inputs": {}},
+  {"id": "length_border_upper", "type": "internal", "params": {"label": "border-upper", "points": [[0, {"expr": "cloth_width - border_band"}], [{"expr": "cloth_length"}, {"expr": "cloth_width - border_band"}]], "when": {"expr": "border_band > 0"}}, "inputs": {}},
+  {"id": "length_centre_wrap", "type": "internal", "params": {"label": "centre-wrap", "points": [[{"expr": "cloth_length / 2"}, 0], [{"expr": "cloth_length / 2"}, {"expr": "cloth_width"}]]}, "inputs": {}},
+  {"id": "length_knot_ref", "type": "internal", "params": {"label": "knot-ref", "points": [[{"expr": "cloth_length * 0.5 - 120"}, {"expr": "cloth_width * 0.5"}], [{"expr": "cloth_length * 0.5 + 120"}, {"expr": "cloth_width * 0.5"}]]}, "inputs": {}},
+  {"id": "length_grainline", "type": "grainline", "params": {"start": [120, {"expr": "cloth_width / 2"}], "end": [{"expr": "cloth_length - 120"}, {"expr": "cloth_width / 2"}]}, "inputs": {}},
+  {"id": "length_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "length", "type": "piece", "params": {"name": "length", "label": "Dhoti length", "seam_allowance": 0, "allowances": [["start", 20], ["end", 20]]}, "inputs": {"edge_1": "length_start", "edge_2": "length_selvedge_top", "edge_3": "length_end", "edge_4": "length_selvedge_bottom", "notch_1": "length_centre_wrap_notch", "internal_1": "length_border_lower", "internal_2": "length_border_upper", "internal_3": "length_centre_wrap", "internal_4": "length_knot_ref", "grainline_1": "length_grainline", "cut_1": "length_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "fine cotton or silk length (unstitched cloth)"], ["qty", ["integer", {"expr": "(calc % 1 < 0.5 || calc % 1 == 0.5 && (calc - calc % 1) % 2 == 0 ? calc - calc % 1 : calc - calc % 1 + 1) * 10"}]], ["unit", "mm_length"], ["note", "a single length at loom width; the dhoti is DRAPED, not sewn — only the two cut ends are hemmed."]]}, "inputs": {}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "woven border (selvedge)"], ["qty", 1], ["unit", "as woven"], ["note", "borders are woven into the cloth; marked here, supplied by the weaver/maker."]]}, "inputs": {}},
+  {"id": "material_3", "type": "material", "params": {"line": ["object", ["item", "matching thread"], ["qty", 1], ["unit", "spool"], ["note", "narrow end hems only."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 156], ["family", "heritage_global"], ["fabric_hint", "algodon-fino"], ["heritage_note", "The dhoti (also veshti, mundu, panche across regions) is a living, traditionally UNSTITCHED draped garment of South Asia. This cartridge drafts the CLOTH itself — a length at customary proportions with borders and a wrap reference marked — not a sewn garment; the regional drape styles and border meaning are the wearer's and are not reproduced here. Offered with respect."], ["construction", "no seams: a single hemmed rectangular length, draped and knotted at the waist. The 'pattern' is the cloth's finished size and its reference marks."], ["solved", ["object", ["cloth_length_mm", ["number", ["formula", "round(a, 1)", {"expr": "cloth_length"}]]], ["cloth_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "cloth_width"}]]], ["unstitched", true]]]]}, "inputs": {}},
+  {"id": "dhoti", "type": "pattern", "params": {"name": "dhoti"}, "inputs": {"piece_1": "length", "material_1": "material", "material_2": "material_2", "material_3": "material_3", "notes_1": "notes"}}
+ ],
+ "outputs": {"length": "length", "pattern": "dhoti"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "7910e7b055b314b042a81c636b0e598010e5bea9a89dfef4315b4c7a85032941"}]}
+}

@@ -1,0 +1,46 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "waist_girth": {"default": 900},
+  "wrap_turns": {"default": 1.7},
+  "drop_length": {"default": 1050},
+  "sewn_tube": {"default": false},
+  "border_band": {"default": 70}
+ },
+ "derived": [
+  {"id": "sewn_tube_2", "expr": "((sewn_tube - sewn_tube % 1)) != 0 ? 1 : 0"},
+  {"id": "calc", "expr": "sewn_tube_2 != 0"},
+  {"id": "calc_2", "expr": "waist_girth * 1.18"},
+  {"id": "calc_3", "expr": "waist_girth + 120"},
+  {"id": "lx", "expr": "calc_2 > calc_3 ? calc_2 : calc_3"},
+  {"id": "lx_2", "expr": "waist_girth * wrap_turns"},
+  {"id": "calc_4", "expr": "calc ? lx : lx_2"},
+  {"id": "calc_5", "expr": "calc_4 * 0.5"}
+ ],
+ "nodes": [
+  {"id": "panel_start_line", "type": "line", "params": {"end": [0, {"expr": "drop_length"}]}, "inputs": {}},
+  {"id": "panel_start", "type": "edge", "params": {"name": "start"}, "inputs": {"curve_1": "panel_start_line"}},
+  {"id": "panel_head_line", "type": "line", "params": {"start": [0, {"expr": "drop_length"}], "end": [{"expr": "calc_4"}, {"expr": "drop_length"}]}, "inputs": {}},
+  {"id": "panel_head", "type": "edge", "params": {"name": "head"}, "inputs": {"curve_1": "panel_head_line"}},
+  {"id": "panel_end_line", "type": "line", "params": {"start": [{"expr": "calc_4"}, {"expr": "drop_length"}], "end": [{"expr": "calc_4"}, 0]}, "inputs": {}},
+  {"id": "panel_end", "type": "edge", "params": {"name": "end"}, "inputs": {"curve_1": "panel_end_line"}},
+  {"id": "panel_hem_line", "type": "line", "params": {"start": [{"expr": "calc_4"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "panel_hem", "type": "edge", "params": {"name": "hem"}, "inputs": {"curve_1": "panel_hem_line"}},
+  {"id": "panel_centre_notch", "type": "notch", "params": {"edge": "head", "label": "centre"}, "inputs": {}},
+  {"id": "panel_hem_border", "type": "internal", "params": {"label": "hem-border", "points": [[0, {"expr": "border_band"}], [{"expr": "calc_4"}, {"expr": "border_band"}]], "when": {"expr": "border_band > 0"}}, "inputs": {}},
+  {"id": "panel_head_border", "type": "internal", "params": {"label": "head-border", "points": [[0, {"expr": "drop_length - border_band"}], [{"expr": "calc_4"}, {"expr": "drop_length - border_band"}]], "when": {"expr": "border_band > 0"}}, "inputs": {}},
+  {"id": "panel_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_5"}, 80], "end": [{"expr": "calc_5"}, {"expr": "drop_length - 80"}]}, "inputs": {}},
+  {"id": "panel_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "panel", "type": "piece", "params": {"name": "panel", "label": "Sarong panel", "seam_allowance": 12, "allowances": [["hem", 25], ["head", 25]]}, "inputs": {"edge_1": "panel_start", "edge_2": "panel_head", "edge_3": "panel_end", "edge_4": "panel_hem", "notch_1": "panel_centre_notch", "internal_1": "panel_hem_border", "internal_2": "panel_head_border", "grainline_1": "panel_grainline", "cut_1": "panel_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["panel", "start"]], "side_b": [["panel", "end"]], "tolerance": 1, "when": {"expr": "calc"}}, "inputs": {}},
+  {"id": "total_area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "panel_start", "edge_2": "panel_head", "edge_3": "panel_end", "edge_4": "panel_hem"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "lightweight cotton, rayon, or batik cloth"], ["qty", ["integer", ["formula", "round(a / 943.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", ["choose", {"expr": "calc"}, "≈ at 1150 mm width, 82% marker; one rectangle, seamed into a tube.", "≈ at 1150 mm width, 82% marker; one rectangle, worn open and tucked/tied."]]]}, "inputs": {"n1": "total_area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "matching thread"], ["qty", 1], ["unit", "spool"], ["note", ["choose", {"expr": "calc"}, "hems all round; one join seam for the tube.", "hems all round."]]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 157], ["family", "heritage_global"], ["fabric_hint", "algodon-batik"], ["heritage_note", "The sarong (also kain, lungi, kanga, pareo across regions) is living, pan-tropical dress. This cartridge drafts the CLOTH — an open wrap or a seamed tube at customary proportions with borders marked; the printed/woven motifs that carry regional identity are the maker's and are not reproduced here. With respect."], ["construction", ["choose", {"expr": "calc"}, "sewn tube: the two short ends joined into a loop, stepped into and rolled/tucked at the waist.", "open wrap: a single hemmed rectangle, wrapped and tucked."]], ["solved", ["object", ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "calc_4"}]]], ["drop_mm", ["number", ["formula", "round(a, 1)", {"expr": "drop_length"}]]], ["sewn_tube", ["boolean", {"expr": "calc"}]], ["wrap_turns", ["number", {"expr": "wrap_turns"}]]]]]}, "inputs": {}},
+  {"id": "sarong_wrap", "type": "pattern", "params": {"name": "sarong-wrap"}, "inputs": {"piece_1": "panel", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"panel": "panel", "pattern": "sarong_wrap"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "fa5a07380938918eb986b463b6ee167782c62789c11f591d5a9e332aaa9e95ce"}]}
+}

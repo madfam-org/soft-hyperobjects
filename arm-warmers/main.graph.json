@@ -1,0 +1,42 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "wrist_girth": {"default": 170},
+  "upper_girth": {"default": 300},
+  "warmer_length": {"default": 420},
+  "neg_ease": {"default": 30},
+  "thumbhole": {"default": true}
+ },
+ "derived": [
+  {"id": "upper_half", "expr": "(upper_girth - neg_ease) / 2"},
+  {"id": "wrist_half", "expr": "(wrist_girth - neg_ease) / 2"},
+  {"id": "thumbhole_2", "expr": "((thumbhole - thumbhole % 1)) != 0 ? 1 : 0"},
+  {"id": "calc", "expr": "thumbhole_2 != 0"}
+ ],
+ "nodes": [
+  {"id": "panel_fold_line", "type": "line", "params": {"end": [0, {"expr": "warmer_length"}]}, "inputs": {}},
+  {"id": "panel_fold", "type": "edge", "params": {"name": "fold"}, "inputs": {"curve_1": "panel_fold_line"}},
+  {"id": "panel_upper_line", "type": "line", "params": {"start": [0, {"expr": "warmer_length"}], "end": [{"expr": "upper_half"}, {"expr": "warmer_length"}]}, "inputs": {}},
+  {"id": "panel_upper", "type": "edge", "params": {"name": "upper"}, "inputs": {"curve_1": "panel_upper_line"}},
+  {"id": "panel_join_line", "type": "line", "params": {"start": [{"expr": "upper_half"}, {"expr": "warmer_length"}], "end": [{"expr": "wrist_half"}, 0]}, "inputs": {}},
+  {"id": "panel_join", "type": "edge", "params": {"name": "join"}, "inputs": {"curve_1": "panel_join_line"}},
+  {"id": "panel_wrist_line", "type": "line", "params": {"start": [{"expr": "wrist_half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "panel_wrist", "type": "edge", "params": {"name": "wrist"}, "inputs": {"curve_1": "panel_wrist_line"}},
+  {"id": "panel_join_notch", "type": "notch", "params": {"edge": "wrist", "at": 1, "label": "join"}, "inputs": {}},
+  {"id": "panel_join_notch_2", "type": "notch", "params": {"edge": "upper", "at": 1, "label": "join"}, "inputs": {}},
+  {"id": "panel_thumbhole", "type": "internal", "params": {"label": "thumbhole", "points": [[{"expr": "wrist_half"}, 30], [{"expr": "wrist_half"}, 80]], "when": {"expr": "calc"}}, "inputs": {}},
+  {"id": "panel_grainline", "type": "grainline", "params": {"start": [{"expr": "wrist_half * 0.4"}, 20], "end": [{"expr": "upper_half * 0.4"}, {"expr": "warmer_length - 20"}]}, "inputs": {}},
+  {"id": "panel_cut", "type": "cut", "params": {"quantity": 2, "on_fold": 1, "fold_edge": "fold", "mirror": 1}, "inputs": {}},
+  {"id": "panel", "type": "piece", "params": {"name": "panel", "label": "Arm-warmer tube", "seam_allowance": 8}, "inputs": {"edge_1": "panel_fold", "edge_2": "panel_upper", "edge_3": "panel_join", "edge_4": "panel_wrist", "notch_1": "panel_join_notch", "notch_2": "panel_join_notch_2", "internal_1": "panel_thumbhole", "grainline_1": "panel_grainline", "cut_1": "panel_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["panel", "join"]], "side_b": [["panel", "join"]], "tolerance": 2}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "panel_fold", "edge_2": "panel_upper", "edge_3": "panel_join", "edge_4": "panel_wrist"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "rib knit or stretch jersey"], ["qty", ["integer", ["formula", "round(a * 2 * 2.0 / 1120.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1600 mm width, 70% marker; a pair (cut 2); negative ease keeps them up."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "ballpoint / stretch thread"], ["qty", 1], ["unit", "spool"], ["note", "one join seam each; coverstitch or fold the wrist and upper edges."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 135], ["family", "accessories"], ["fabric_hint", "punto-rib"], ["silhouette_note", "Tapered stretch tubes from wrist to above the elbow with an optional thumbhole, for warmth without a full sleeve. Front and back are the same tapered panel with one balanced join seam."], ["solved", ["object", ["wrist_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "wrist_half"}]]], ["upper_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "upper_half"}]]], ["thumbhole", ["boolean", {"expr": "calc"}]]]]]}, "inputs": {}},
+  {"id": "arm_warmers", "type": "pattern", "params": {"name": "arm-warmers"}, "inputs": {"piece_1": "panel", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"panel": "panel", "pattern": "arm_warmers"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "4baba8792567044329ff764357b269cd30317328ec0eb2ce264a2a21605c0be1"}]}
+}

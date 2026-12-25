@@ -1,0 +1,34 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 300},
+  "width": {"default": 16}
+ },
+ "derived": [
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "gy", "expr": "((0 < width ? 0 : width) + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "cover_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "cover_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "cover_e0_line"}},
+  {"id": "cover_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "cover_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "cover_e1_line"}},
+  {"id": "cover_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width"}], "end": [0, {"expr": "width"}]}, "inputs": {}},
+  {"id": "cover_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "cover_e2_line"}},
+  {"id": "cover_e3_line", "type": "line", "params": {"start": [0, {"expr": "width"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "cover_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "cover_e3_line"}},
+  {"id": "cover_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "cover_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "cover", "type": "piece", "params": {"name": "cover", "label": "cover", "seam_allowance": 2}, "inputs": {"edge_1": "cover_e0", "edge_2": "cover_e1", "edge_3": "cover_e2", "edge_4": "cover_e3", "grainline_1": "cover_grainline", "cut_1": "cover_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["cover", "e0"]], "side_b": [["cover", "e2"]]}, "inputs": {}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "cover"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Join the two long edges into a tube, turn and thread the selected cord. Width is finished seam-line width before forming; usable bore depends on material and seam bulk."]]}, "inputs": {}},
+  {"id": "cord_cover_tube", "type": "pattern", "params": {"name": "cord-cover-tube"}, "inputs": {"piece_1": "cover", "seam_1": "seam", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"cover": "cover", "pattern": "cord_cover_tube"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "77d2f68caebd04849487707aa1f7f5acce2092ee4f2a7f50ab8fee133a60601d"}]}
+}

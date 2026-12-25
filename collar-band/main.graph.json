@@ -1,0 +1,41 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "neckline_length": {"default": 0},
+  "neck_girth": {"default": 370},
+  "collar_height": {"default": 30},
+  "overlap": {"default": 15},
+  "rise": {"default": 14},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "opening", "expr": "neckline_length > 0 ? neckline_length : neck_girth * 1.12"},
+  {"id": "opening_2", "expr": "260 > opening ? 260 : opening"},
+  {"id": "half_target", "expr": "opening_2 / 2 + overlap"}
+ ],
+ "nodes": [
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "neck_curve_through", "type": "curve_through", "params": {"end": [{"input": "n1"}, {"expr": "rise"}], "bulge": 0.05, "side": -1}, "inputs": {"n1": "unknown"}},
+  {"id": "neck", "type": "edge", "params": {"name": "neck"}, "inputs": {"curve_1": "neck_curve_through"}},
+  {"id": "neck_length", "type": "measure_length", "params": {"flatness": 0.05}, "inputs": {"edge": "neck"}},
+  {"id": "flat", "type": "solve", "params": {"low": {"expr": "half_target * 0.7"}, "high": {"expr": "half_target * 1.05"}, "steps": 44, "raise_when": ["formula", "a < b", {"input": "n1"}, {"expr": "half_target"}]}, "inputs": {"unknown": "unknown", "n1": "neck_length"}},
+  {"id": "collar_neck_curve_through", "type": "curve_through", "params": {"end": [{"input": "n1"}, {"expr": "rise"}], "bulge": 0.05, "side": -1}, "inputs": {"n1": "flat"}},
+  {"id": "collar_neck", "type": "edge", "params": {"name": "neck"}, "inputs": {"curve_1": "collar_neck_curve_through"}},
+  {"id": "collar_front_edge_line", "type": "line", "params": {"start": [{"input": "n1"}, {"expr": "rise"}], "end": [{"input": "n1"}, {"expr": "rise + collar_height"}]}, "inputs": {"n1": "flat"}},
+  {"id": "collar_front_edge", "type": "edge", "params": {"name": "front_edge"}, "inputs": {"curve_1": "collar_front_edge_line"}},
+  {"id": "collar_top_curve_through", "type": "curve_through", "params": {"start": [{"input": "n1"}, {"expr": "rise + collar_height"}], "end": [0, {"expr": "collar_height"}], "bulge": 0.05}, "inputs": {"n1": "flat"}},
+  {"id": "collar_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "collar_top_curve_through"}},
+  {"id": "collar_cb_line", "type": "line", "params": {"start": [0, {"expr": "collar_height"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "collar_cb", "type": "edge", "params": {"name": "cb"}, "inputs": {"curve_1": "collar_cb_line"}},
+  {"id": "collar_shoulder_match_notch", "type": "notch", "params": {"edge": "neck", "label": "shoulder match"}, "inputs": {}},
+  {"id": "collar_grainline", "type": "grainline", "params": {"start": [["formula", "a * 0.2", {"input": "n1"}], {"expr": "collar_height * 0.5"}], "end": [["formula", "a * 0.75", {"input": "n1"}], {"expr": "collar_height * 0.5 + rise * 0.7"}]}, "inputs": {"n1": "flat"}},
+  {"id": "collar_cut", "type": "cut", "params": {"quantity": 2, "on_fold": 1, "fold_edge": "cb", "mirror": 1}, "inputs": {}},
+  {"id": "collar", "type": "piece", "params": {"name": "collar", "label": "Band Collar (half, on fold)", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "collar_neck", "edge_2": "collar_front_edge", "edge_3": "collar_top", "edge_4": "collar_cb", "notch_1": "collar_shoulder_match_notch", "grainline_1": "collar_grainline", "cut_1": "collar_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["enabler", true], ["interface", "neckline"], ["half_target_mm", ["number", ["formula", "round(a, 1)", {"expr": "half_target"}]]], ["overlap_mm", ["number", {"expr": "overlap"}]], ["drafting", "curved band collar; neck edge solved to opening/2 + overlap"]]}, "inputs": {}},
+  {"id": "collar_band", "type": "pattern", "params": {"name": "collar-band"}, "inputs": {"piece_1": "collar", "notes_1": "notes"}}
+ ],
+ "outputs": {"collar": "collar", "pattern": "collar_band"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "783035c4d76d7b27ade6545a8cbf8a3329c57a1d8831cf6ea2d48a4b68f42ff7"}]}
+}

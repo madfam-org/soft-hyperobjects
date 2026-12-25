@@ -1,0 +1,45 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "head_girth": {"default": 570},
+  "face_height": {"default": 460},
+  "face_open_w": {"default": 130},
+  "face_open_h": {"default": 150},
+  "neg_ease": {"default": 50}
+ },
+ "derived": [
+  {"id": "face_y", "expr": "face_height * 0.55"},
+  {"id": "face_lo", "expr": "face_y - face_open_h / 2"},
+  {"id": "face_hi", "expr": "face_y + face_open_h / 2"},
+  {"id": "calc", "expr": "head_girth < 680 ? head_girth : 680"},
+  {"id": "head_girth_2", "expr": "480 > calc ? 480 : calc"},
+  {"id": "half", "expr": "(head_girth_2 - neg_ease) / 2"},
+  {"id": "calc_2", "expr": "half * 0.6"}
+ ],
+ "nodes": [
+  {"id": "hood_center_front_polyline", "type": "polyline", "params": {"points": [[0, 0], [0, {"expr": "face_lo"}], [{"expr": "face_open_w"}, {"expr": "face_lo"}], [{"expr": "face_open_w"}, {"expr": "face_hi"}], [0, {"expr": "face_hi"}], [0, {"expr": "face_height"}]]}, "inputs": {}},
+  {"id": "hood_center_front", "type": "edge", "params": {"name": "center_front"}, "inputs": {"curve_1": "hood_center_front_polyline"}},
+  {"id": "hood_crown_line", "type": "line", "params": {"start": [0, {"expr": "face_height"}], "end": [{"expr": "half"}, {"expr": "face_height"}]}, "inputs": {}},
+  {"id": "hood_crown", "type": "edge", "params": {"name": "crown"}, "inputs": {"curve_1": "hood_crown_line"}},
+  {"id": "hood_back_line", "type": "line", "params": {"start": [{"expr": "half"}, {"expr": "face_height"}], "end": [{"expr": "half"}, 0]}, "inputs": {}},
+  {"id": "hood_back", "type": "edge", "params": {"name": "back"}, "inputs": {"curve_1": "hood_back_line"}},
+  {"id": "hood_neck_line", "type": "line", "params": {"start": [{"expr": "half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "hood_neck", "type": "edge", "params": {"name": "neck"}, "inputs": {"curve_1": "hood_neck_line"}},
+  {"id": "hood_back_notch", "type": "notch", "params": {"edge": "crown", "at": 1, "label": "back"}, "inputs": {}},
+  {"id": "hood_back_notch_2", "type": "notch", "params": {"edge": "neck", "at": 1, "label": "back"}, "inputs": {}},
+  {"id": "hood_face_opening", "type": "internal", "params": {"label": "face-opening", "points": [[0, {"expr": "face_lo"}], [{"expr": "face_open_w"}, {"expr": "face_lo"}], [{"expr": "face_open_w"}, {"expr": "face_hi"}], [0, {"expr": "face_hi"}]]}, "inputs": {}},
+  {"id": "hood_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_2"}, 20], "end": [{"expr": "calc_2"}, {"expr": "face_height - 20"}]}, "inputs": {}},
+  {"id": "hood_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "center_front", "mirror": 1}, "inputs": {}},
+  {"id": "hood", "type": "piece", "params": {"name": "hood", "label": "Balaclava hood"}, "inputs": {"edge_1": "hood_center_front", "edge_2": "hood_crown", "edge_3": "hood_back", "edge_4": "hood_neck", "notch_1": "hood_back_notch", "notch_2": "hood_back_notch_2", "internal_1": "hood_face_opening", "grainline_1": "hood_grainline", "cut_1": "hood_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["hood", "back"]], "side_b": [["hood", "back"]]}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "hood_center_front", "edge_2": "hood_crown", "edge_3": "hood_back", "edge_4": "hood_neck"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "merino, fleece, or stretch technical knit"], ["qty", ["integer", ["formula", "round(a * 2.0 / 1184.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1600 mm width, 74% marker; negative ease means it MUST stretch to hug."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "ballpoint / stretch thread"], ["qty", 1], ["unit", "spool"], ["note", "one back seam; bind or coverstitch the face opening and neck edges."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 195], ["family", "accessories"], ["fabric_hint", "punto-merino"], ["silhouette_note", "A close knit hood covering head and neck with a shaped face opening, seamed up the back. Cut with negative ease so it hugs; the back is a balanced self-seam. The whole head is wrapped with just the face exposed."], ["solved", ["object", ["flat_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "half"}]]], ["face_open_mm", ["list", ["number", {"expr": "face_open_w * 2"}], ["number", {"expr": "face_open_h"}]]]]]]}, "inputs": {}},
+  {"id": "balaclava", "type": "pattern", "params": {"name": "balaclava"}, "inputs": {"piece_1": "hood", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"hood": "hood", "pattern": "balaclava"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "2091e387f1ae847482bc98f7dec20c65da16ce87921cfd5b7e57902da6a98829"}]}
+}
