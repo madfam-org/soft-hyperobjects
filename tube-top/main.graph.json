@@ -1,0 +1,41 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "bust_girth": {"default": 900},
+  "band_length": {"default": 260},
+  "neg_ease": {"default": 80},
+  "casing": {"default": 18}
+ },
+ "derived": [
+  {"id": "half", "expr": "(bust_girth - neg_ease) / 2"},
+  {"id": "calc", "expr": "half * 0.5"}
+ ],
+ "nodes": [
+  {"id": "band_center_back_line", "type": "line", "params": {"end": [0, {"expr": "band_length"}]}, "inputs": {}},
+  {"id": "band_center_back", "type": "edge", "params": {"name": "center_back"}, "inputs": {"curve_1": "band_center_back_line"}},
+  {"id": "band_top_line", "type": "line", "params": {"start": [0, {"expr": "band_length"}], "end": [{"expr": "half"}, {"expr": "band_length"}]}, "inputs": {}},
+  {"id": "band_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "band_top_line"}},
+  {"id": "band_join_line", "type": "line", "params": {"start": [{"expr": "half"}, {"expr": "band_length"}], "end": [{"expr": "half"}, 0]}, "inputs": {}},
+  {"id": "band_join", "type": "edge", "params": {"name": "join"}, "inputs": {"curve_1": "band_join_line"}},
+  {"id": "band_bottom_line", "type": "line", "params": {"start": [{"expr": "half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "band_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "band_bottom_line"}},
+  {"id": "band_join_notch", "type": "notch", "params": {"edge": "top", "at": 1, "label": "join"}, "inputs": {}},
+  {"id": "band_join_notch_2", "type": "notch", "params": {"edge": "bottom", "at": 0, "label": "join"}, "inputs": {}},
+  {"id": "band_top_casing", "type": "internal", "params": {"label": "top-casing", "points": [[0, {"expr": "band_length - casing"}], [{"expr": "half"}, {"expr": "band_length - casing"}]], "when": {"expr": "casing > 0"}}, "inputs": {}},
+  {"id": "band_bottom_casing", "type": "internal", "params": {"label": "bottom-casing", "points": [[0, {"expr": "casing"}], [{"expr": "half"}, {"expr": "casing"}]], "when": {"expr": "casing > 0"}}, "inputs": {}},
+  {"id": "band_grainline", "type": "grainline", "params": {"start": [{"expr": "calc"}, 20], "end": [{"expr": "calc"}, {"expr": "band_length - 20"}]}, "inputs": {}},
+  {"id": "band_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "center_back", "mirror": 1}, "inputs": {}},
+  {"id": "band", "type": "piece", "params": {"name": "band", "label": "Tube band"}, "inputs": {"edge_1": "band_center_back", "edge_2": "band_top", "edge_3": "band_join", "edge_4": "band_bottom", "notch_1": "band_join_notch", "notch_2": "band_join_notch_2", "internal_1": "band_top_casing", "internal_2": "band_bottom_casing", "grainline_1": "band_grainline", "cut_1": "band_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["band", "join"]], "side_b": [["band", "center_back"]], "tolerance": 1}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "band_center_back", "edge_2": "band_top", "edge_3": "band_join", "edge_4": "band_bottom"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "stretch knit (ITY, rib, or swim tricot)"], ["qty", ["integer", ["formula", "round(a * 2.0 / 1230.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1500 mm width, 82% marker; negative ease means it MUST stretch to grip."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "top + bottom elastic"], ["qty", 1], ["unit", "set"], ["note", "elastic in both casings holds the tube up; length is the maker's to fit."]]}, "inputs": {}},
+  {"id": "material_3", "type": "material", "params": {"line": ["object", ["item", "ballpoint / stretch thread"], ["qty", 1], ["unit", "spool"], ["note", "one join seam; coverstitch or zigzag the casings."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 187], ["family", "knit_tops"], ["fabric_hint", "punto-ity"], ["silhouette_note", "A strapless stretch band around the bust, elasticated top and bottom — the simplest possible top. Cut with negative ease so it grips; front and back are the same panel with one balanced join seam."], ["solved", ["object", ["flat_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "half"}]]], ["neg_ease_mm", ["number", ["formula", "round(a, 1)", {"expr": "neg_ease"}]]]]]]}, "inputs": {}},
+  {"id": "tube_top", "type": "pattern", "params": {"name": "tube-top"}, "inputs": {"piece_1": "band", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "material_3": "material_3", "notes_1": "notes"}}
+ ],
+ "outputs": {"band": "band", "pattern": "tube_top"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "b42248d2c460affe6f5a9cfe8ade281ae9e7bfcae12cb530caf2c33867d14e11"}]}
+}
