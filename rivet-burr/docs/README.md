@@ -27,3 +27,5 @@ post or backing burr separately against the actual hardware.
 
 ## Provenance
 Original draft for Fashion Cabinet. `CERN-OHL-W-2.0`.
+
+![The fixed centres with 5, 9 and 20 mm nominal rivet cap outlines](placement-comparison.png)
