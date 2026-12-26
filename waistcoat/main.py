@@ -214,11 +214,24 @@ def build_back():
             fc.Line(fc.P(0.0, CHEST_Y), nape),
         ],
     )
-    neck = fc.Edge(
-        "neck",
-        [fc.Bezier(nape, fc.P(NW * 0.55, nape.y),
-                   fc.P(NW, nape.y + BACK_NECK_DROP * 0.45), NECK_PT)],
-    )
+    # Keep the original nape, shoulder point, horizontal tangent and measured
+    # neck run. The former vertical turn could bend more tightly than the
+    # seam allowance, folding the cut edge back over itself near the shoulder.
+    handle = fc.P(NW * 0.55, nape.y)
+    target = fc.Bezier(nape, handle,
+                       fc.P(NW, nape.y + BACK_NECK_DROP * 0.45), NECK_PT).length(0.05)
+    # Place both controls on the nape tangent. Moving the second towards
+    # the shoulder increases the length monotonically over this interval.
+    lo, hi = handle.x, NW
+    for _ in range(24):
+        mid = (lo + hi) * 0.5
+        if fc.Bezier(nape, handle, fc.P(mid, nape.y), NECK_PT).length(0.05) < target:
+            lo = mid
+        else:
+            hi = mid
+    neck = fc.Edge("neck", [
+        fc.Bezier(nape, handle, fc.P((lo + hi) * 0.5, nape.y), NECK_PT),
+    ])
     # Cinch-belt attach markings at the waist, and the buckle/tongue side marks.
     internals = [
         fc.Internal("cinch attach line",
