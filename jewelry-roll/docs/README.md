@@ -29,8 +29,14 @@ than the last. The outer shell must therefore be **longer** than the lining by t
 spiral's accumulated circumference difference, or the finished roll cups and the edges
 will not align. This cartridge computes that difference by walking an Archimedean spiral
 numerically and **measuring** it, then cuts `shell` that much longer than `lining` and
-declares the seam with the difference as its declared `ease` rather than absorbing it
-silently.
+declares the difference as `ease` on both side seams.
+
+If you saved an earlier draft, check the shell and tie before cutting. The earlier
+calculation could stop after 4,000 steps, leaving part of a long lining unmeasured.
+For example, the **Long necklaces** preset with 5 mm batting now adds 88.01 mm to
+the shell length instead of 79.92 mm. Its tie grows from 387.61 mm to 396.93 mm.
+The lining and pocket stay the same. Re-export the whole set so the pieces and
+material quantities agree. The default 240 mm roll with 5 mm batting is unchanged.
 
 ## Construction notes
 
@@ -48,6 +54,10 @@ padding is the truth.
 the ring's sewn `bar_edge` flange is driven by `webbing` and `wire_t`, and both
 `tie_width` and `batting_thickness` drive this roll's own `tie_anchor` interface — so the
 same dimensions flow to the garment's sewn edge and the hardware's.
+
+The D-ring has a minimum section thickness of 2 mm. With 2 or 3 mm batting, the
+requested section falls below that minimum. Check the actual ring and webbing
+together before sewing the anchor.
 
 ## Provenance
 

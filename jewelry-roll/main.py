@@ -92,8 +92,11 @@ def _spiral_allowance(inner_len, thickness):
     """
     r0 = max(thickness * 2.0, 6.0)          # the roll's core radius when cinched
     a = thickness / (2.0 * math.pi)         # radial gain per radian
-    steps = 4000
     dtheta = 0.004
+    # The lining is at most 400 mm. With a core radius of at least 6 mm each
+    # step covers at least 6 * 0.004 mm, so 16,667 steps suffice even at the
+    # smallest radius. Leave a margin and stop at the first covered step.
+    steps = 17000
     inner = outer = 0.0
     theta = 0.0
     for _ in range(steps):
@@ -105,6 +108,8 @@ def _spiral_allowance(inner_len, thickness):
         theta += dtheta
         if inner >= inner_len:
             break
+    if inner < inner_len:
+        raise ValueError("The spiral could not cover the full lining length")
     return outer - inner, theta
 
 
