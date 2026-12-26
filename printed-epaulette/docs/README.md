@@ -26,6 +26,8 @@ When both ends have the same width, the sides of the rectangle already
 show the board position and no extra lines are drawn. The JSON export
 reports the effective collar width in `metadata.collar_w_mm`.
 
+![The 15 and 40 mm collars have taper marks. At 60 mm the stitch lines show the board edges.](placement-comparison.png)
+
 ## The cross-commons bridge (`notion.hardware_ref`)
 
 Linked to the Yantra4D `epaulette-board` cartridge. The bridge is **dimensional**: the guide's
