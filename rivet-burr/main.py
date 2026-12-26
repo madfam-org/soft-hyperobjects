@@ -10,6 +10,8 @@ Sandbox contract (apps/api/services/engine/fc_runner.py): `fc`/`math` pre-inject
 params as bare globals via PARAM(lambda...); result = a top-level fc.PatternSet.
 """
 
+import math
+
 import fc
 
 
@@ -43,6 +45,15 @@ def _positions():
     return [run_length - end_offset - i * spacing for i in range(count)]
 
 
+def _cap_outline(cx, y):
+    """Mark the nominal rivet cap diameter around the placement cross."""
+    radius = cap_dia / 2.0
+    points = [fc.P(cx + radius * math.cos(2.0 * math.pi * i / 24),
+                   y + radius * math.sin(2.0 * math.pi * i / 24))
+              for i in range(24)]
+    return fc.Internal("cap-outline", points + [points[0]], kind="marking")
+
+
 def build():
     ys = _positions()
     cx = STRIP_W / 2.0
@@ -60,6 +71,7 @@ def build():
             "drill-h", [fc.P(cx - 4.0, y), fc.P(cx + 4.0, y)], kind="drill"))
         internals.append(fc.Internal(
             "drill-v", [fc.P(cx, y - 4.0), fc.P(cx, y + 4.0)], kind="drill"))
+        internals.append(_cap_outline(cx, y))
     piece = fc.Piece(
         "placement-guide", edges,
         seam_allowance=0.0,
@@ -73,6 +85,7 @@ def build():
     pattern = fc.PatternSet("rivet-burr")
     pattern.add(piece)
     pattern.metadata = {
+        "cap_diameter_mm": cap_dia,
         "count": count, "run_length_mm": round(run_length, 1),
         "hardware": "finding solid delegated to Yantra4D (notion.hardware_ref -> rivet)",
     }
