@@ -79,7 +79,13 @@ QUARTER_HIP = (hip_girth + wear_ease) / 4.0
 QUARTER_WAIST = max(QUARTER_HIP - 12.0, QUARTER_HIP * 0.90)
 RISE_DIFF = 30.0
 FRONT_RISE = max(90.0, back_rise - RISE_DIFF)
+# Leg frame, as in bib-overalls: hem at zero, both forks at inside_leg.
+# Rise is measured above the forks. The two side seams share a waist height.
+FORK_Y = inside_leg
+SIDE_WAIST_Y = FORK_Y + FRONT_RISE
 HALF_HEM = hem_width / 2.0
+# Retain the grain direction. A tapered leg may be narrower at the hem.
+GRAIN_X = min(QUARTER_HIP * 0.42, HALF_HEM)
 FORK_F = max(12.0, QUARTER_HIP * 0.13)
 FORK_B = max(20.0, QUARTER_HIP * 0.21)
 # The bib from the CHEST, clamped against the waist it sews to.
@@ -89,12 +95,12 @@ BIB_HALF = max(strap_width + 10.0, min(_BIB_HALF_RAW, QUARTER_WAIST - 10.0))
 
 def _front_inseam(bulge):
     return fc.Edge("inseam", [fc.curve_through(
-        fc.P(QUARTER_HIP + FORK_F, FRONT_RISE), fc.P(HALF_HEM, 0.0),
+        fc.P(QUARTER_HIP + FORK_F, FORK_Y), fc.P(HALF_HEM, 0.0),
         bulge=bulge, side=-1.0)])
 
 
 _BACK_INSEAM = fc.Edge("inseam", [fc.curve_through(
-    fc.P(QUARTER_HIP + FORK_B, back_rise), fc.P(HALF_HEM, 0.0), bulge=0.0, side=-1.0)])
+    fc.P(QUARTER_HIP + FORK_B, FORK_Y), fc.P(HALF_HEM, 0.0), bulge=0.0, side=-1.0)])
 _BACK_INSEAM_LEN = _BACK_INSEAM.length(0.05)
 
 
@@ -115,15 +121,15 @@ _FRONT_INSEAM_LEN = _front_inseam(BULGE).length(0.05)
 
 def build_front_leg():
     p_hem_side = fc.P(0.0, 0.0)
-    p_waist_side = fc.P(0.0, FRONT_RISE)
-    p_waist_in = fc.P(QUARTER_WAIST, FRONT_RISE)
-    p_fork = fc.P(QUARTER_HIP + FORK_F, FRONT_RISE)
+    p_waist_side = fc.P(0.0, SIDE_WAIST_Y)
+    p_waist_in = fc.P(QUARTER_WAIST, SIDE_WAIST_Y)
+    p_fork = fc.P(QUARTER_HIP + FORK_F, FORK_Y)
     edges = [
         fc.Edge("side", [fc.Line(p_hem_side, p_waist_side)]),
         fc.Edge("waist", [fc.Line(p_waist_side, p_waist_in)]),
         fc.Edge("crotch", [fc.Bezier(
-            p_waist_in, fc.P(QUARTER_HIP - 5.0, FRONT_RISE - FRONT_RISE * 0.42),
-            fc.P(QUARTER_HIP + FORK_F * 0.35, FRONT_RISE * 0.20), p_fork)]),
+            p_waist_in, fc.P(QUARTER_HIP - 5.0, SIDE_WAIST_Y - FRONT_RISE * 0.42),
+            fc.P(QUARTER_HIP + FORK_F * 0.35, FORK_Y + FRONT_RISE * 0.20), p_fork)]),
         _front_inseam(BULGE),
         fc.Edge("hem", [fc.Line(fc.P(HALF_HEM, 0.0), p_hem_side)]),
     ]
@@ -133,11 +139,11 @@ def build_front_leg():
         allowances={"hem": hem_allowance},
         notches=[fc.Notch("waist", 1.0, "CF / bib match"),
                  fc.Notch("inseam", 0.5, "inseam balance")],
-        grainline=fc.Grainline(fc.P(QUARTER_HIP * 0.42, inside_leg * 0.1),
-                               fc.P(QUARTER_HIP * 0.42, FRONT_RISE * 0.9)),
+        grainline=fc.Grainline(fc.P(GRAIN_X, inside_leg * 0.1),
+                               fc.P(GRAIN_X, FRONT_RISE * 0.9)),
         internals=[
             fc.Internal("out-seam topstitch",
-                        [fc.P(TOPSTITCH, 0.0), fc.P(TOPSTITCH, FRONT_RISE)], kind="trace"),
+                        [fc.P(TOPSTITCH, 0.0), fc.P(TOPSTITCH, SIDE_WAIST_Y)], kind="trace"),
             fc.Internal("knee-patch zone",
                         [fc.P(HALF_HEM * 0.2, FRONT_RISE * 0.3),
                          fc.P(QUARTER_HIP * 0.8, FRONT_RISE * 0.3),
@@ -151,17 +157,17 @@ def build_front_leg():
 
 
 def build_back_leg():
-    cb_y = back_rise
+    cb_y = FORK_Y + back_rise
     p_hem_side = fc.P(0.0, 0.0)
-    p_waist_side = fc.P(0.0, back_rise - RISE_DIFF)
+    p_waist_side = fc.P(0.0, SIDE_WAIST_Y)
     p_waist_in = fc.P(QUARTER_WAIST, cb_y)
-    p_fork = fc.P(QUARTER_HIP + FORK_B, cb_y)
+    p_fork = fc.P(QUARTER_HIP + FORK_B, FORK_Y)
     edges = [
         fc.Edge("side", [fc.Line(p_hem_side, p_waist_side)]),
         fc.Edge("waist", [fc.Line(p_waist_side, p_waist_in)]),
         fc.Edge("crotch", [fc.Bezier(
             p_waist_in, fc.P(QUARTER_HIP - 5.0, cb_y - back_rise * 0.42),
-            fc.P(QUARTER_HIP + FORK_B * 0.35, back_rise * 0.20), p_fork)]),
+            fc.P(QUARTER_HIP + FORK_B * 0.35, FORK_Y + back_rise * 0.20), p_fork)]),
         _BACK_INSEAM,
         fc.Edge("hem", [fc.Line(fc.P(HALF_HEM, 0.0), p_hem_side)]),
     ]
@@ -171,11 +177,11 @@ def build_back_leg():
         allowances={"hem": hem_allowance},
         notches=[fc.Notch("waist", 1.0, "CB match"),
                  fc.Notch("inseam", 0.5, "inseam balance")],
-        grainline=fc.Grainline(fc.P(QUARTER_HIP * 0.42, inside_leg * 0.1),
-                               fc.P(QUARTER_HIP * 0.42, back_rise * 0.9)),
+        grainline=fc.Grainline(fc.P(GRAIN_X, inside_leg * 0.1),
+                               fc.P(GRAIN_X, back_rise * 0.9)),
         internals=[
             fc.Internal("out-seam topstitch",
-                        [fc.P(TOPSTITCH, 0.0), fc.P(TOPSTITCH, back_rise - RISE_DIFF)],
+                        [fc.P(TOPSTITCH, 0.0), fc.P(TOPSTITCH, SIDE_WAIST_Y)],
                         kind="trace"),
             fc.Internal("strap catch",
                         [fc.P(QUARTER_WAIST * 0.45, cb_y - 15.0),
