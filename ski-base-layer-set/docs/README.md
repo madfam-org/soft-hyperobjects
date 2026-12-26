@@ -18,6 +18,8 @@ fit — any slack traps cold air, any tight seam becomes a hot spot by afternoon
 
 Use **Construction → Garment** to choose what to draft. Export each garment separately.
 
+![Crew top front, back and sleeve beside the leggings front and back, drawn at the same scale with default measurements](garment-selector.png)
+
 - **Crew top** (`target_piece=top`, the default) uses chest girth, top length, sleeve
   length and bicep girth. Cut `top_front` and `top_back` on the fold and cut two
   sleeves (`top_sleeve`).
