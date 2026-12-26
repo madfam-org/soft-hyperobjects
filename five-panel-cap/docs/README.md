@@ -47,3 +47,5 @@ can overlap even when their bore outlines fit on the tab.
 ## Provenance
 
 Original draft for Fashion Cabinet. Commons license **CERN-OHL-W-2.0** (ruled FC1, 2026-08-25).
+
+![The unchanged four snap positions with nominal annular bores of 8, 12 and 16 mm](placement-comparison.png)
