@@ -79,12 +79,16 @@ def _polygon_perimeter(radius, segments=SEGMENTS):
 WALL_RUN = _polygon_perimeter(R)
 WALL_H = bag_depth
 
+# The manifest requires a casing at least three cord diameters deep.
+# Keep the requested value available for the warning and the pattern summary.
+CASING = max(casing_depth, cord_dia * 3.0)
+
 
 def build_body():
     """The cylinder wall, unrolled flat. `base_edge` is the run that sews to the disc."""
     internals = [
         fc.Internal("casing-line",
-                    [fc.P(0.0, WALL_H - casing_depth), fc.P(WALL_RUN, WALL_H - casing_depth)],
+                    [fc.P(0.0, WALL_H - CASING), fc.P(WALL_RUN, WALL_H - CASING)],
                     kind="marking"),
         fc.Internal("belt-loop-place",
                     [fc.P(WALL_RUN * 0.5 - belt_loop_w / 2.0, WALL_H * 0.62),
@@ -104,14 +108,14 @@ def build_body():
             fc.Edge("base_edge", [fc.Line(fc.P(WALL_RUN, 0.0), fc.P(0.0, 0.0))]),
         ],
         seam_allowance=seam_allowance,
-        allowances={"mouth": casing_depth},
+        allowances={"mouth": CASING},
         notches=[fc.Notch("base_edge", 0.25, "base quarter"),
                  fc.Notch("base_edge", 0.5, "base half"),
                  fc.Notch("base_edge", 0.75, "base three-quarter")],
         grainline=fc.Grainline(fc.P(WALL_RUN * 0.5, 20.0), fc.P(WALL_RUN * 0.5, WALL_H - 20.0)),
         internals=internals,
         cut=fc.CutSpec(quantity=1),
-        label="Cylinder wall",
+        label=f"Casing now {CASING:.1f} mm" if CASING > casing_depth else "Cylinder wall",
     )
 
 
@@ -191,6 +195,9 @@ def build():
                    "polygon_segments": SEGMENTS, "wall_height_mm": round(WALL_H, 1)},
         "hardware": "drawcord stopper via Yantra4D (notion.hardware_ref -> cord-lock)",
     }
+    if (everything or target_piece == "body") and CASING > casing_depth:
+        pattern.metadata["solved"]["requested_casing_mm"] = casing_depth
+        pattern.metadata["solved"]["effective_casing_mm"] = CASING
     return pattern
 
 
