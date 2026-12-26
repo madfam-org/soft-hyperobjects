@@ -3,13 +3,15 @@ Five-Panel Cap — Fashion Cabinet Accessory Cartridge (Yantra4D-bridged hardwar
 
 A made-to-measure five-panel cap from the head girth: five crown gores (a front, two
 side, two back — the side and back cut x2 mirrored), a stiffened PEAK (half-ellipse on
-fold), and a SNAP-BACK TAB with punched holes. The snap SOLID is Yantra4D territory
+fold), and a SNAP-BACK TAB with snap positions. The snap SOLID is Yantra4D territory
 (`snap-fit`; see the manifest's notion.hardware_ref). Fashion Cabinet owns the cap
 geometry — the five gores summing to the head girth, the crown height, the peak.
 
 Sandbox contract (apps/api/services/engine/fc_runner.py): `fc`/`math` pre-injected;
 params as bare globals via PARAM(lambda...); result = a top-level fc.PatternSet.
 """
+
+import math
 
 import fc
 
@@ -87,8 +89,17 @@ def build_peak():
     )
 
 
+def _bore_outline(cx, cy):
+    """Show the nominal annular bore at the snap centre as a layout reference."""
+    radius = snap_dia / 2.0
+    points = [fc.P(cx + radius * math.cos(2.0 * math.pi * i / 24),
+                   cy + radius * math.sin(2.0 * math.pi * i / 24))
+              for i in range(24)]
+    return fc.Internal("snap-bore", points + [points[0]], kind="marking")
+
+
 def build_snap_tab():
-    """The snap-back adjustment tab: a strip with two rows of snap holes."""
+    """Each of the two adjustment tabs carries a row of four snap positions."""
     w, h = 90.0, 28.0
     edges = [
         fc.Edge("attach", [fc.Line(fc.P(0.0, 0.0), fc.P(0.0, h))]),
@@ -103,6 +114,7 @@ def build_snap_tab():
             "snap-h", [fc.P(x - 4.0, h / 2.0), fc.P(x + 4.0, h / 2.0)], kind="drill"))
         internals.append(fc.Internal(
             "snap-v", [fc.P(x, h / 2.0 - 4.0), fc.P(x, h / 2.0 + 4.0)], kind="drill"))
+        internals.append(_bore_outline(x, h / 2.0))
     return fc.Piece(
         "snap-tab",
         edges,
@@ -142,6 +154,7 @@ def build():
         "head_opening_mm": round(head_eff, 1),
         "gore_base_mm": round(gore_base, 1),
         "crown_height_mm": round(crown_height, 1),
+        "snap_bore_diameter_mm": snap_dia,
         "hardware": "snap-back closure delegated to Yantra4D (notion.hardware_ref -> snap-fit)",
     }
     return pattern
