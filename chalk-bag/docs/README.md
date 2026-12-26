@@ -43,3 +43,5 @@ increases. These dimensions describe the draft only.
 
 ## Provenance
 Original draft for Fashion Cabinet. `CERN-OHL-W-2.0`.
+
+![The same 22 mm casing at 4 mm cord diameter and a 12 mm request increased to 24 mm for 8 mm cord](placement-comparison.png)
