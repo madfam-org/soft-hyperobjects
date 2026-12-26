@@ -10,7 +10,23 @@ visualizer and configurator: [Fashion Cabinet](https://fashioncabi.net).
 
 ## What this cartridge produces
 
-A 2-D **Placement Guide** for the sewn edge where the printed part joins the garment.
+The **Placement Guide** is a rectangle with a straight sewn edge of length
+`shoulder_len`. Its lower edge spans the shoulder seam (`wide_w`). The upper
+edge faces the collar. Two internal lines show where to place the sides of
+the tapered board. Transfer these lines as marks and keep the rectangular
+cut outline and seam allowance.
+
+With the default 60 mm shoulder and 40 mm collar, the lines start at the two
+shoulder corners and finish 10 mm in from each collar corner. Try setting
+`narrow_w` to 30 mm. The marks then finish 15 mm in from each corner while
+the sewn edge stays 140 mm long.
+
+Like the linked plate, the guide limits the collar width to `wide_w`.
+When both ends have the same width, the sides of the rectangle already
+show the board position and no extra lines are drawn. The JSON export
+reports the effective collar width in `metadata.collar_w_mm`.
+
+![The 15 and 40 mm collars have taper marks. At 60 mm the stitch lines show the board edges.](placement-comparison.png)
 
 ## The cross-commons bridge (`notion.hardware_ref`)
 
