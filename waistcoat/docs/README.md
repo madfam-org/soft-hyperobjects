@@ -15,6 +15,33 @@ entallada y forrada** ceñida por un **cinturón de ajuste**. Cada costura cosid
 está declarada y verificada por el kernel, así que la geometría se regenera al
 cambiar las medidas.
 
+## Back neckline / Escote de espalda
+
+The back neck keeps the nape and shoulder endpoints, the 22 mm drop and
+the measured seam length. The curve now turns more gradually near the
+shoulder so the default 12 mm allowance follows a single cut line. At the
+defaults the neck seam still measures 86.7 mm on each back piece. The
+changed curve can shift the rounded fabric estimate for other sizes.
+
+**Draft for review.** A separate crossing can remain at the cinched waist
+on short, wide backs. For example, use a chest girth of 1800 mm, body
+length of 490 mm, ease of 160 mm, front point of 90 mm, seam allowance
+of 13 mm and hem allowance of 40 mm with the other defaults. Check the
+whole back before cutting. Do not cut a self-intersecting outline. The
+existing waist shaping still uses `back_cinch`. Changing `waist_girth`
+alone does not reshape the back.
+
+El escote de espalda conserva los extremos en la nuca y el hombro, la caída
+de 22 mm y el largo de la costura. La curva más suave junto al hombro evita
+el cruce de la línea de corte con el margen predeterminado de 12 mm. La
+costura sigue midiendo 86,7 mm por pieza con las medidas predeterminadas.
+El consumo estimado de tela puede variar en otras tallas.
+
+**Trazo en revisión.** En espaldas cortas y anchas puede persistir otro
+cruce a la altura del entalle. Revise toda la espalda antes de cortar.
+No corte si el contorno se cruza. El entalle depende de `back_cinch`.
+Cambiar solo `waist_girth` no modifica la espalda.
+
 ## Pieces / Piezas
 
 | id | EN | ES | cut |
