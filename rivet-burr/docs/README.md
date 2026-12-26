@@ -14,5 +14,16 @@ and configurator: [Fashion Cabinet](https://fashioncabi.net).
 line and the finding's `flange` cdg_interface share driving parameters, so
 `verify_hardware_links` enforces name resolution **and** the shared-dimension handshake.
 
+## Reading the guide
+
+Use the cross to transfer the centre. The 24-segment outline shows the nominal
+diameter of the rivet cap (`cap_dia` in mm). It leaves the cross and alignment
+notches in place. Check the spacing and end offsets before marking the fabric.
+If outlines overlap or extend past the strip, adjust the layout first.
+For caps under 8 mm the cross extends beyond the cap outline.
+
+The outline gives no hole size or installation clearance. Check the
+post or backing burr separately against the actual hardware.
+
 ## Provenance
 Original draft for Fashion Cabinet. `CERN-OHL-W-2.0`.
