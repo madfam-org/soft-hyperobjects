@@ -82,3 +82,5 @@ python apps/api/services/engine/fc_runner.py \
 `target_piece` accepts `set` (default), `front_leg`, `back_leg`, `bib`, `strap`.
 Presets: `eighteen-months`, `two-years`, `three-years`. Body preset:
 `bodies/child-6y`.
+
+![Leg outlines at the original scale with the corrected 340 mm fork height and unresolved patch placement](outline-comparison.png)
