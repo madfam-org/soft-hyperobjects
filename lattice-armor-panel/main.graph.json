@@ -1,0 +1,42 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "panel_width_mm": {"default": 180},
+  "panel_height_mm": {"default": 260},
+  "tile_size": {"default": 18},
+  "tile_gap": {"default": 3},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "pitch", "expr": "tile_size + tile_gap"},
+  {"id": "calc", "expr": "panel_width_mm / pitch"},
+  {"id": "cols", "expr": "calc % 1 < 0.5 || calc % 1 == 0.5 && (calc - calc % 1) % 2 == 0 ? calc - calc % 1 : calc - calc % 1 + 1"},
+  {"id": "calc_2", "expr": "panel_height_mm / pitch"},
+  {"id": "rows", "expr": "calc_2 % 1 < 0.5 || calc_2 % 1 == 0.5 && (calc_2 - calc_2 % 1) % 2 == 0 ? calc_2 - calc_2 % 1 : calc_2 - calc_2 % 1 + 1"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "panel_height_mm"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_top_line", "type": "line", "params": {"start": [0, {"expr": "panel_height_mm"}], "end": [{"expr": "panel_width_mm"}, {"expr": "panel_height_mm"}]}, "inputs": {}},
+  {"id": "placement_guide_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "placement_guide_top_line"}},
+  {"id": "placement_guide_side_line", "type": "line", "params": {"start": [{"expr": "panel_width_mm"}, {"expr": "panel_height_mm"}], "end": [{"expr": "panel_width_mm"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "placement_guide_side_line"}},
+  {"id": "placement_guide_bottom_line", "type": "line", "params": {"start": [{"expr": "panel_width_mm"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "placement_guide_bottom_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "x", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "panel_width_mm"}, {"input": "n1"}, {"expr": "cols"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_tile_col", "type": "internal_row", "params": {"label": ["text", "tile-col-", ["integer", {"input": "n1"}, ""]], "points": [[{"input": "n2"}, 0], [{"input": "n2"}, {"expr": "panel_height_mm"}]], "first": 1, "stop": {"expr": "cols"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "x"}},
+  {"id": "unknown_2", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "panel_height_mm"}, {"input": "n1"}, {"expr": "rows"}]}, "inputs": {"n1": "unknown_2"}},
+  {"id": "placement_guide_tile_row", "type": "internal_row", "params": {"label": ["text", "tile-row-", ["integer", {"input": "n1"}, ""]], "points": [[0, {"input": "n2"}], [{"expr": "panel_width_mm"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "rows"}}, "inputs": {"unknown": "unknown_2", "n1": "unknown_2", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "panel_width_mm * 0.5"}, {"expr": "panel_height_mm * 0.12"}], "end": [{"expr": "panel_width_mm * 0.5"}, {"expr": "panel_height_mm * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Lattice Panel Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_top", "edge_3": "placement_guide_side", "edge_4": "placement_guide_bottom", "internal_1": "placement_guide_tile_col", "internal_2": "placement_guide_tile_row", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_width_mm"}]]], ["panel_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_height_mm"}]]], ["tile_size_mm", ["number", {"expr": "tile_size"}]], ["tile_gap_mm", ["number", {"expr": "tile_gap"}]], ["grid_cols", ["integer", {"expr": "cols"}]], ["grid_rows", ["integer", {"expr": "rows"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "tile-and-bridge lattice delegated to Yantra4D (notion.hardware_ref -> tpu-lattice-panel)"]]}, "inputs": {}},
+  {"id": "lattice_armor_panel", "type": "pattern", "params": {"name": "lattice-armor-panel"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "lattice_armor_panel"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "ef9c78e93a572a16423104914a86a4d8ed904c5f5c90282eddb3b6b6ba01590e"}]}
+}

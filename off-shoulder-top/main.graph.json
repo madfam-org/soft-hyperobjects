@@ -1,0 +1,51 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "chest_girth": {"default": 960},
+  "top_length": {"default": 520},
+  "sleeve_grown": {"default": 180},
+  "flounce": {"default": 90},
+  "ease": {"default": 160}
+ },
+ "derived": [
+  {"id": "top_y", "expr": "top_length + flounce"},
+  {"id": "half", "expr": "(chest_girth + ease) / 2 / 2"},
+  {"id": "sleeve_x", "expr": "half + sleeve_grown"},
+  {"id": "calc", "expr": "half * 0.5"}
+ ],
+ "nodes": [
+  {"id": "front_center_line", "type": "line", "params": {"end": [0, {"expr": "top_y"}]}, "inputs": {}},
+  {"id": "front_center", "type": "edge", "params": {"name": "center"}, "inputs": {"curve_1": "front_center_line"}},
+  {"id": "front_top_line", "type": "line", "params": {"start": [0, {"expr": "top_y"}], "end": [{"expr": "sleeve_x"}, {"expr": "top_y"}]}, "inputs": {}},
+  {"id": "front_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "front_top_line"}},
+  {"id": "front_sleeve_end_line", "type": "line", "params": {"start": [{"expr": "sleeve_x"}, {"expr": "top_y"}], "end": [{"expr": "sleeve_x"}, {"expr": "top_length - 60"}]}, "inputs": {}},
+  {"id": "front_sleeve_end", "type": "edge", "params": {"name": "sleeve_end"}, "inputs": {"curve_1": "front_sleeve_end_line"}},
+  {"id": "front_sleeve_under_line", "type": "line", "params": {"start": [{"expr": "sleeve_x"}, {"expr": "top_length - 60"}], "end": [{"expr": "half"}, {"expr": "top_length - 190"}]}, "inputs": {}},
+  {"id": "front_sleeve_under", "type": "edge", "params": {"name": "sleeve_under"}, "inputs": {"curve_1": "front_sleeve_under_line"}},
+  {"id": "front_side_line", "type": "line", "params": {"start": [{"expr": "half"}, {"expr": "top_length - 190"}], "end": [{"expr": "half"}, 0]}, "inputs": {}},
+  {"id": "front_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "front_side_line"}},
+  {"id": "front_hem_line", "type": "line", "params": {"start": [{"expr": "half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "front_hem", "type": "edge", "params": {"name": "hem"}, "inputs": {"curve_1": "front_hem_line"}},
+  {"id": "front_centre_notch", "type": "notch", "params": {"edge": "top", "label": "centre"}, "inputs": {}},
+  {"id": "front_underarm_notch", "type": "notch", "params": {"edge": "side", "at": 1, "label": "underarm"}, "inputs": {}},
+  {"id": "front_elastic_casing", "type": "internal", "params": {"label": "elastic-casing", "points": [[0, {"expr": "top_length"}], [{"expr": "sleeve_x"}, {"expr": "top_length"}]]}, "inputs": {}},
+  {"id": "front_flounce_fold", "type": "internal", "params": {"label": "flounce-fold", "kind": "fold", "points": [[0, {"expr": "top_y"}], [{"expr": "sleeve_x"}, {"expr": "top_y"}]], "when": {"expr": "flounce > 0"}}, "inputs": {}},
+  {"id": "front_grainline", "type": "grainline", "params": {"start": [{"expr": "calc"}, 60], "end": [{"expr": "calc"}, {"expr": "top_length - 60"}]}, "inputs": {}},
+  {"id": "front_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "center", "mirror": 1}, "inputs": {}},
+  {"id": "front", "type": "piece", "params": {"name": "front", "label": "Front", "seam_allowance": 12, "allowances": [["hem", 22]]}, "inputs": {"edge_1": "front_center", "edge_2": "front_top", "edge_3": "front_sleeve_end", "edge_4": "front_sleeve_under", "edge_5": "front_side", "edge_6": "front_hem", "notch_1": "front_centre_notch", "notch_2": "front_underarm_notch", "internal_1": "front_elastic_casing", "internal_2": "front_flounce_fold", "grainline_1": "front_grainline", "cut_1": "front_cut"}},
+  {"id": "back", "type": "piece", "params": {"name": "back", "label": "Back", "seam_allowance": 12, "allowances": [["hem", 22]]}, "inputs": {"edge_1": "front_center", "edge_2": "front_top", "edge_3": "front_sleeve_end", "edge_4": "front_sleeve_under", "edge_5": "front_side", "edge_6": "front_hem", "notch_1": "front_centre_notch", "notch_2": "front_underarm_notch", "internal_1": "front_elastic_casing", "internal_2": "front_flounce_fold", "grainline_1": "front_grainline", "cut_1": "front_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["front", "sleeve_under"]], "side_b": [["back", "sleeve_under"]], "tolerance": 1}, "inputs": {}},
+  {"id": "seam_2", "type": "seam", "params": {"side_a": [["front", "side"]], "side_b": [["back", "side"]], "tolerance": 1}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "front_center", "edge_2": "front_top", "edge_3": "front_sleeve_end", "edge_4": "front_sleeve_under", "edge_5": "front_side", "edge_6": "front_hem"}},
+  {"id": "value", "type": "value", "params": {"value": ["formula", "a * 2.0", {"input": "n1"}]}, "inputs": {"n1": "area"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "soft drapey woven or knit (rayon, jersey)"], ["qty", ["integer", ["formula", "round((a + a) / 1110.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1500 mm width, 74% marker; a fluid fabric blouses over the elastic."]]}, "inputs": {"n1": "value"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "top-edge elastic"], ["qty", 1], ["unit", "as measured"], ["note", "elastic in the top casing holds the neckline on the upper arm."]]}, "inputs": {}},
+  {"id": "material_3", "type": "material", "params": {"line": ["object", ["item", "all-purpose thread"], ["qty", 1], ["unit", "spool"], ["note", "casing the top edge + optional flounce."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 184], ["family", "knit_tops"], ["fabric_hint", "rayon-jersey"], ["silhouette_note", "A wide, straight, elasticated top edge that sits below the shoulders (bardot line) with an optional flounce, held on the upper arm by the casing elastic. Front and back are the same wide panel; underarm and side seams balance."], ["solved", ["object", ["body_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "half"}]]], ["flounce_mm", ["number", ["formula", "round(a, 1)", {"expr": "flounce"}]]]]]]}, "inputs": {}},
+  {"id": "off_shoulder_top", "type": "pattern", "params": {"name": "off-shoulder-top"}, "inputs": {"piece_1": "front", "piece_2": "back", "seam_1": "seam", "seam_2": "seam_2", "material_1": "material", "material_2": "material_2", "material_3": "material_3", "notes_1": "notes"}}
+ ],
+ "outputs": {"front": "front", "back": "back", "pattern": "off_shoulder_top"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "cabde6e01e1b2242eb7a14bdb992ac7cca172683649eeb31abbe591543a293cf"}]}
+}

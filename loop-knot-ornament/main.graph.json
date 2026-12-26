@@ -1,0 +1,46 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 180},
+  "width": {"default": 18}
+ },
+ "derived": [
+  {"id": "calc", "expr": "length * 0.15"},
+  {"id": "xmin", "expr": "0 < calc ? 0 : calc"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "calc_2", "expr": "width * 0.3"},
+  {"id": "ymin", "expr": "calc_2 < 0 ? calc_2 : 0"},
+  {"id": "gy", "expr": "(ymin + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "loop_e0_line", "type": "line", "params": {"start": [0, {"expr": "width * 0.3"}], "end": [{"expr": "length * 0.15"}, 0]}, "inputs": {}},
+  {"id": "loop_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "loop_e0_line"}},
+  {"id": "loop_e1_line", "type": "line", "params": {"start": [{"expr": "length * 0.15"}, 0], "end": [{"expr": "length * 0.85"}, 0]}, "inputs": {}},
+  {"id": "loop_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "loop_e1_line"}},
+  {"id": "loop_e2_line", "type": "line", "params": {"start": [{"expr": "length * 0.85"}, 0], "end": [{"expr": "length"}, {"expr": "width * 0.3"}]}, "inputs": {}},
+  {"id": "loop_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "loop_e2_line"}},
+  {"id": "loop_e3_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width * 0.3"}], "end": [{"expr": "length"}, {"expr": "width * 0.7"}]}, "inputs": {}},
+  {"id": "loop_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "loop_e3_line"}},
+  {"id": "loop_e4_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width * 0.7"}], "end": [{"expr": "length * 0.85"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "loop_e4", "type": "edge", "params": {"name": "e4"}, "inputs": {"curve_1": "loop_e4_line"}},
+  {"id": "loop_e5_line", "type": "line", "params": {"start": [{"expr": "length * 0.85"}, {"expr": "width"}], "end": [{"expr": "length * 0.15"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "loop_e5", "type": "edge", "params": {"name": "e5"}, "inputs": {"curve_1": "loop_e5_line"}},
+  {"id": "loop_e6_line", "type": "line", "params": {"start": [{"expr": "length * 0.15"}, {"expr": "width"}], "end": [0, {"expr": "width * 0.7"}]}, "inputs": {}},
+  {"id": "loop_e6", "type": "edge", "params": {"name": "e6"}, "inputs": {"curve_1": "loop_e6_line"}},
+  {"id": "loop_e7_line", "type": "line", "params": {"start": [0, {"expr": "width * 0.7"}], "end": [0, {"expr": "width * 0.3"}]}, "inputs": {}},
+  {"id": "loop_e7", "type": "edge", "params": {"name": "e7"}, "inputs": {"curve_1": "loop_e7_line"}},
+  {"id": "loop_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[{"expr": "length * 0.33"}, 0], [{"expr": "length * 0.33"}, {"expr": "width"}]]}, "inputs": {}},
+  {"id": "loop_mark_1", "type": "internal", "params": {"label": "mark-1", "points": [[{"expr": "length * 0.67"}, 0], [{"expr": "length * 0.67"}, {"expr": "width"}]]}, "inputs": {}},
+  {"id": "loop_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "loop_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "loop", "type": "piece", "params": {"name": "loop", "label": "loop", "seam_allowance": 2}, "inputs": {"edge_1": "loop_e0", "edge_2": "loop_e1", "edge_3": "loop_e2", "edge_4": "loop_e3", "edge_5": "loop_e4", "edge_6": "loop_e5", "edge_7": "loop_e6", "edge_8": "loop_e7", "internal_1": "loop_mark_0", "internal_2": "loop_mark_1", "grainline_1": "loop_grainline", "cut_1": "loop_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "loop"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Finish the tapered strip; the two stations divide three regions for a simple loop-and-tuck ornament. This is a cutting template, not a solved knot or retention model."]]}, "inputs": {}},
+  {"id": "loop_knot_ornament", "type": "pattern", "params": {"name": "loop-knot-ornament"}, "inputs": {"piece_1": "loop", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"loop": "loop", "pattern": "loop_knot_ornament"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "cad16521780df2556cdfef9ea4d8e17ed62c32361bfedda361a9283a9eb39002"}]}
+}

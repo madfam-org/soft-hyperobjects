@@ -1,0 +1,37 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "head_girth": {"default": 570},
+  "gaiter_height": {"default": 380},
+  "neg_ease": {"default": 40}
+ },
+ "derived": [
+  {"id": "half", "expr": "((480 > head_girth ? 480 : head_girth) - neg_ease) / 2"},
+  {"id": "calc", "expr": "half * 0.5"}
+ ],
+ "nodes": [
+  {"id": "panel_center_back_line", "type": "line", "params": {"end": [0, {"expr": "gaiter_height"}]}, "inputs": {}},
+  {"id": "panel_center_back", "type": "edge", "params": {"name": "center_back"}, "inputs": {"curve_1": "panel_center_back_line"}},
+  {"id": "panel_top_line", "type": "line", "params": {"start": [0, {"expr": "gaiter_height"}], "end": [{"expr": "half"}, {"expr": "gaiter_height"}]}, "inputs": {}},
+  {"id": "panel_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "panel_top_line"}},
+  {"id": "panel_join_line", "type": "line", "params": {"start": [{"expr": "half"}, {"expr": "gaiter_height"}], "end": [{"expr": "half"}, 0]}, "inputs": {}},
+  {"id": "panel_join", "type": "edge", "params": {"name": "join"}, "inputs": {"curve_1": "panel_join_line"}},
+  {"id": "panel_bottom_line", "type": "line", "params": {"start": [{"expr": "half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "panel_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "panel_bottom_line"}},
+  {"id": "panel_join_notch", "type": "notch", "params": {"edge": "top", "at": 1, "label": "join"}, "inputs": {}},
+  {"id": "panel_join_notch_2", "type": "notch", "params": {"edge": "bottom", "at": 0, "label": "join"}, "inputs": {}},
+  {"id": "panel_grainline", "type": "grainline", "params": {"start": [{"expr": "calc"}, 20], "end": [{"expr": "calc"}, {"expr": "gaiter_height - 20"}]}, "inputs": {}},
+  {"id": "panel_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "center_back", "mirror": 1}, "inputs": {}},
+  {"id": "panel", "type": "piece", "params": {"name": "panel", "label": "Gaiter tube", "allowances": [["top", 15], ["bottom", 15]]}, "inputs": {"edge_1": "panel_center_back", "edge_2": "panel_top", "edge_3": "panel_join", "edge_4": "panel_bottom", "notch_1": "panel_join_notch", "notch_2": "panel_join_notch_2", "grainline_1": "panel_grainline", "cut_1": "panel_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["panel", "join"]], "side_b": [["panel", "center_back"]], "tolerance": 1}, "inputs": {}},
+  {"id": "area", "type": "measure_area", "params": {}, "inputs": {"edge_1": "panel_center_back", "edge_2": "panel_top", "edge_3": "panel_join", "edge_4": "panel_bottom"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "stretch jersey, fleece, or merino knit"], ["qty", ["integer", ["formula", "round(a * 2.0 / 1344.0 / 10.0) * 10", {"input": "n1"}]]], ["unit", "mm_length"], ["note", "≈ at 1600 mm width, 84% marker; must stretch to pull over the head."]]}, "inputs": {"n1": "area"}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "ballpoint / stretch thread"], ["qty", 1], ["unit", "spool"], ["note", "one join seam; narrow hem or raw-edge the top and bottom (knit)."]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc200_rank", 192], ["family", "accessories"], ["fabric_hint", "punto-merino"], ["silhouette_note", "The simplest worn tube: a stretch loop that covers the neck and pulls up over the face. Circumference == head girth so it pulls over; one balanced join seam; front and back are the same panel."], ["solved", ["object", ["flat_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "half"}]]], ["coverage_mm", ["number", ["formula", "round(a, 1)", {"expr": "gaiter_height"}]]]]]]}, "inputs": {}},
+  {"id": "neck_gaiter", "type": "pattern", "params": {"name": "neck-gaiter"}, "inputs": {"piece_1": "panel", "seam_1": "seam", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"panel": "panel", "pattern": "neck_gaiter"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "b011e184a2514c646b01c709d00dbeea8405c0f7a3dfa4561878917c1c1faab2"}]}
+}

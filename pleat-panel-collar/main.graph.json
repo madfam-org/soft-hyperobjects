@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "neck_girth": {"default": 400},
+  "collar_ease": {"default": 30},
+  "stand_height": {"default": 70},
+  "pleat_pitch": {"default": 18},
+  "pleat_depth": {"default": 12},
+  "wall": {"default": 1.0},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "collar_len", "expr": "neck_girth + collar_ease"},
+  {"id": "calc", "expr": "collar_len / pleat_pitch"},
+  {"id": "pleats", "expr": "calc % 1 < 0.5 || calc % 1 == 0.5 && (calc - calc % 1) % 2 == 0 ? calc - calc % 1 : calc - calc % 1 + 1"},
+  {"id": "calc_2", "expr": "collar_len * 0.5"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [{"expr": "collar_len"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_end_b_line", "type": "line", "params": {"start": [{"expr": "collar_len"}, 0], "end": [{"expr": "collar_len"}, {"expr": "stand_height"}]}, "inputs": {}},
+  {"id": "placement_guide_end_b", "type": "edge", "params": {"name": "end_b"}, "inputs": {"curve_1": "placement_guide_end_b_line"}},
+  {"id": "placement_guide_top_line", "type": "line", "params": {"start": [{"expr": "collar_len"}, {"expr": "stand_height"}], "end": [0, {"expr": "stand_height"}]}, "inputs": {}},
+  {"id": "placement_guide_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "placement_guide_top_line"}},
+  {"id": "placement_guide_end_a_line", "type": "line", "params": {"start": [0, {"expr": "stand_height"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_end_a", "type": "edge", "params": {"name": "end_a"}, "inputs": {"curve_1": "placement_guide_end_a_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "x", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "collar_len"}, {"input": "n1"}, {"expr": "pleats"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_pleat", "type": "internal_row", "params": {"label": ["text", "pleat-", ["integer", {"input": "n1"}, ""]], "points": [[{"input": "n2"}, 0], [{"input": "n2"}, {"expr": "stand_height"}]], "first": 1, "stop": {"expr": "pleats"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "x"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_2"}, {"expr": "stand_height * 0.2"}], "end": [{"expr": "calc_2"}, {"expr": "stand_height * 0.8"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Pleat-Panel Collar Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_end_b", "edge_3": "placement_guide_top", "edge_4": "placement_guide_end_a", "internal_1": "placement_guide_pleat", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 343], ["family", "am_fashion"], ["lane", 5], ["collar_len_mm", ["number", ["formula", "round(a, 1)", {"expr": "collar_len"}]]], ["stand_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "stand_height"}]]], ["pleat_pitch_mm", ["number", {"expr": "pleat_pitch"}]], ["pleat_depth_mm", ["number", {"expr": "pleat_depth"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["pleats", ["integer", {"expr": "pleats"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "pleat field delegated to Yantra4D (notion.hardware_ref -> tpu-pleat-panel)"], ["note", "the collar length is DERIVED from the neck girth + ease and floored; the pleat count is floored at 1 so the panel is never flat"]]}, "inputs": {}},
+  {"id": "pleat_panel_collar", "type": "pattern", "params": {"name": "pleat-panel-collar"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "pleat_panel_collar"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "01937748f41311f1bcddddde16baccc6504617382f87ba774b28aeaf7da5cc04"}]}
+}

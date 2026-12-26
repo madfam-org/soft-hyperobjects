@@ -1,0 +1,46 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "forearm_length": {"default": 300},
+  "elbow_girth": {"default": 280},
+  "hand_width": {"default": 100},
+  "scale_size": {"default": 18},
+  "overlap": {"default": 0.45},
+  "wall": {"default": 1.2},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "calc", "expr": "hand_width * 0.9"},
+  {"id": "elbow_half", "expr": "elbow_girth / 2"},
+  {"id": "calc_2", "expr": "elbow_half - 10"},
+  {"id": "knuckle_half", "expr": "calc < calc_2 ? calc : calc_2"},
+  {"id": "calc_3", "expr": "-knuckle_half"},
+  {"id": "calc_4", "expr": "forearm_length / (scale_size * 1.3 * (1 - overlap))"},
+  {"id": "rows", "expr": "calc_4 % 1 < 0.5 || calc_4 % 1 == 0.5 && (calc_4 - calc_4 % 1) % 2 == 0 ? calc_4 - calc_4 % 1 : calc_4 - calc_4 % 1 + 1"},
+  {"id": "w", "expr": "(elbow_half + knuckle_half) / 2"},
+  {"id": "calc_5", "expr": "w / scale_size"},
+  {"id": "cols", "expr": "calc_5 % 1 < 0.5 || calc_5 % 1 == 0.5 && (calc_5 - calc_5 % 1) % 2 == 0 ? calc_5 - calc_5 % 1 : calc_5 - calc_5 % 1 + 1"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"start": [{"expr": "calc_3"}, 0], "end": [{"expr": "-elbow_half"}, {"expr": "forearm_length"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_elbow_line", "type": "line", "params": {"start": [{"expr": "-elbow_half"}, {"expr": "forearm_length"}], "end": [{"expr": "elbow_half"}, {"expr": "forearm_length"}]}, "inputs": {}},
+  {"id": "placement_guide_elbow", "type": "edge", "params": {"name": "elbow"}, "inputs": {"curve_1": "placement_guide_elbow_line"}},
+  {"id": "placement_guide_side_line", "type": "line", "params": {"start": [{"expr": "elbow_half"}, {"expr": "forearm_length"}], "end": [{"expr": "knuckle_half"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "placement_guide_side_line"}},
+  {"id": "placement_guide_knuckle_line", "type": "line", "params": {"start": [{"expr": "knuckle_half"}, 0], "end": [{"expr": "calc_3"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_knuckle", "type": "edge", "params": {"name": "knuckle"}, "inputs": {"curve_1": "placement_guide_knuckle_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "forearm_length"}, {"input": "n1"}, {"expr": "rows"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_scale_row", "type": "internal_row", "params": {"label": ["text", "scale-row-", ["integer", {"input": "n1"}, ""]], "points": [[{"expr": "-elbow_half"}, {"input": "n2"}], [{"expr": "elbow_half"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "rows"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [0, {"expr": "forearm_length * 0.12"}], "end": [0, {"expr": "forearm_length * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {"quantity": 2, "mirror": 1}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Scale-Mail Gauntlet Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_elbow", "edge_3": "placement_guide_side", "edge_4": "placement_guide_knuckle", "internal_1": "placement_guide_scale_row", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 348], ["family", "am_fashion"], ["lane", 5], ["forearm_length_mm", ["number", ["formula", "round(a, 1)", {"expr": "forearm_length"}]]], ["elbow_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "elbow_half"}]]], ["knuckle_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "knuckle_half"}]]], ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "w"}]]], ["scale_size_mm", ["number", {"expr": "scale_size"}]], ["overlap", ["number", {"expr": "overlap"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["field_cols", ["integer", {"expr": "cols"}]], ["field_rows", ["integer", {"expr": "rows"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "scale field delegated to Yantra4D (notion.hardware_ref -> tpu-scale-mail)"], ["note", "cols/rows DERIVED from the panel size; the knuckle half is clamped never wider than the elbow so the taper never inverts"]]}, "inputs": {}},
+  {"id": "scale_mail_gauntlet", "type": "pattern", "params": {"name": "scale-mail-gauntlet"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "scale_mail_gauntlet"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "e5bb88d2aeafdc9440e0a8b9dd70c97d034d566ed197660d1487689612d3eb56"}]}
+}

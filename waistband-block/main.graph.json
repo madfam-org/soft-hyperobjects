@@ -1,0 +1,39 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "waist_length": {"default": 0},
+  "waist_girth": {"default": 700},
+  "standing_ease": {"default": 20},
+  "band_height": {"default": 40},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "waist", "expr": "waist_length > 0 ? waist_length : waist_girth + standing_ease"},
+  {"id": "waist_2", "expr": "360 > waist ? 360 : waist"},
+  {"id": "length", "expr": "waist_2 + 2 * seam_allowance"},
+  {"id": "height", "expr": "2 * (band_height + seam_allowance)"},
+  {"id": "fold_y", "expr": "height / 2"},
+  {"id": "calc", "expr": "height * 0.3"}
+ ],
+ "nodes": [
+  {"id": "waistband_bottom_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "waistband_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "waistband_bottom_line"}},
+  {"id": "waistband_end_b_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "height"}]}, "inputs": {}},
+  {"id": "waistband_end_b", "type": "edge", "params": {"name": "end_b"}, "inputs": {"curve_1": "waistband_end_b_line"}},
+  {"id": "waistband_top_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "height"}], "end": [0, {"expr": "height"}]}, "inputs": {}},
+  {"id": "waistband_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "waistband_top_line"}},
+  {"id": "waistband_end_a_line", "type": "line", "params": {"start": [0, {"expr": "height"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "waistband_end_a", "type": "edge", "params": {"name": "end_a"}, "inputs": {"curve_1": "waistband_end_a_line"}},
+  {"id": "waistband_side_seam_match_notch", "type": "notch", "params": {"edge": "bottom", "label": "side seam match"}, "inputs": {}},
+  {"id": "waistband_fold_line", "type": "internal", "params": {"label": "fold line", "points": [[0, {"expr": "fold_y"}], [{"expr": "length"}, {"expr": "fold_y"}]]}, "inputs": {}},
+  {"id": "waistband_grainline", "type": "grainline", "params": {"start": [{"expr": "length * 0.08"}, {"expr": "calc"}], "end": [{"expr": "length * 0.92"}, {"expr": "calc"}]}, "inputs": {}},
+  {"id": "waistband_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "waistband", "type": "piece", "params": {"name": "waistband", "label": "Waistband (fold-over strip)", "seam_allowance": 0}, "inputs": {"edge_1": "waistband_bottom", "edge_2": "waistband_end_b", "edge_3": "waistband_top", "edge_4": "waistband_end_a", "notch_1": "waistband_side_seam_match_notch", "internal_1": "waistband_fold_line", "grainline_1": "waistband_grainline", "cut_1": "waistband_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["enabler", true], ["interface", "waistband"], ["band_bottom_mm", ["number", ["formula", "round(a, 1)", {"expr": "length"}]]], ["drafting", "straight fold-over band; allowances drafted in, fold line at mid-height"]]}, "inputs": {}},
+  {"id": "waistband_block", "type": "pattern", "params": {"name": "waistband-block"}, "inputs": {"piece_1": "waistband", "notes_1": "notes"}}
+ ],
+ "outputs": {"waistband": "waistband", "pattern": "waistband_block"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "cf44bd45f4ad4896e0d95a7e56487c46676d62ea2b3a893d700a845fb6978f01"}]}
+}

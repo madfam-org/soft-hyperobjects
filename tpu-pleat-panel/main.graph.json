@@ -1,0 +1,37 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "panel_width_mm": {"default": 200},
+  "panel_height_mm": {"default": 320},
+  "pleat_depth": {"default": 12},
+  "wall": {"default": 1.2},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "calc", "expr": "panel_height_mm / (2 * pleat_depth)"},
+  {"id": "calc_2", "expr": "calc % 1 < 0.5 || calc % 1 == 0.5 && (calc - calc % 1) % 2 == 0 ? calc - calc % 1 : calc - calc % 1 + 1"},
+  {"id": "pleats", "expr": "1 > calc_2 ? 1 : calc_2"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "panel_height_mm"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_top_line", "type": "line", "params": {"start": [0, {"expr": "panel_height_mm"}], "end": [{"expr": "panel_width_mm"}, {"expr": "panel_height_mm"}]}, "inputs": {}},
+  {"id": "placement_guide_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "placement_guide_top_line"}},
+  {"id": "placement_guide_side_line", "type": "line", "params": {"start": [{"expr": "panel_width_mm"}, {"expr": "panel_height_mm"}], "end": [{"expr": "panel_width_mm"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "placement_guide_side_line"}},
+  {"id": "placement_guide_bottom_line", "type": "line", "params": {"start": [{"expr": "panel_width_mm"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "placement_guide_bottom_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "panel_height_mm"}, {"input": "n1"}, {"expr": "pleats"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_pleat_crease", "type": "internal_row", "params": {"label": ["text", "pleat-crease-", ["integer", {"input": "n1"}, ""]], "points": [[0, {"input": "n2"}], [{"expr": "panel_width_mm"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "pleats"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "panel_width_mm * 0.5"}, {"expr": "panel_height_mm * 0.12"}], "end": [{"expr": "panel_width_mm * 0.5"}, {"expr": "panel_height_mm * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Pleat Panel Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_top", "edge_3": "placement_guide_side", "edge_4": "placement_guide_bottom", "internal_1": "placement_guide_pleat_crease", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_width_mm"}]]], ["panel_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "panel_height_mm"}]]], ["pleat_depth_mm", ["number", {"expr": "pleat_depth"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["pleats", ["integer", {"expr": "pleats"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "pleated wall delegated to Yantra4D (notion.hardware_ref -> tpu-pleat-panel)"]]}, "inputs": {}},
+  {"id": "tpu_pleat_panel", "type": "pattern", "params": {"name": "tpu-pleat-panel"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "tpu_pleat_panel"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "ee75a7eefb92c5f2337a145f43bd5f43a41949d1326b2ae76a66d36ddae95526"}]}
+}

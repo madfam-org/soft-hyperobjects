@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 60},
+  "width": {"default": 40}
+ },
+ "derived": [
+  {"id": "calc", "expr": "length * 0.2"},
+  {"id": "xmin", "expr": "0 < calc ? 0 : calc"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "calc_2", "expr": "width * 0.5"},
+  {"id": "ymin", "expr": "calc_2 < 0 ? calc_2 : 0"},
+  {"id": "gy", "expr": "(ymin + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "pendant_e0_line", "type": "line", "params": {"start": [0, {"expr": "width * 0.5"}], "end": [{"expr": "length * 0.2"}, 0]}, "inputs": {}},
+  {"id": "pendant_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "pendant_e0_line"}},
+  {"id": "pendant_e1_line", "type": "line", "params": {"start": [{"expr": "length * 0.2"}, 0], "end": [{"expr": "length * 0.8"}, 0]}, "inputs": {}},
+  {"id": "pendant_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "pendant_e1_line"}},
+  {"id": "pendant_e2_line", "type": "line", "params": {"start": [{"expr": "length * 0.8"}, 0], "end": [{"expr": "length"}, {"expr": "width * 0.5"}]}, "inputs": {}},
+  {"id": "pendant_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "pendant_e2_line"}},
+  {"id": "pendant_e3_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width * 0.5"}], "end": [{"expr": "length * 0.5"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "pendant_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "pendant_e3_line"}},
+  {"id": "pendant_e4_line", "type": "line", "params": {"start": [{"expr": "length * 0.5"}, {"expr": "width"}], "end": [0, {"expr": "width * 0.5"}]}, "inputs": {}},
+  {"id": "pendant_e4", "type": "edge", "params": {"name": "e4"}, "inputs": {"curve_1": "pendant_e4_line"}},
+  {"id": "pendant_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[{"expr": "length * 0.3"}, {"expr": "width * 0.25"}], [{"expr": "length * 0.5"}, {"expr": "width * 0.65"}], [{"expr": "length * 0.7"}, {"expr": "width * 0.25"}], [{"expr": "length * 0.3"}, {"expr": "width * 0.25"}]]}, "inputs": {}},
+  {"id": "pendant_mark_1", "type": "internal", "params": {"label": "mark-1", "points": [[{"expr": "length * 0.48"}, {"expr": "width * 0.85"}], [{"expr": "length * 0.52"}, {"expr": "width * 0.85"}]]}, "inputs": {}},
+  {"id": "pendant_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "pendant_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "pendant", "type": "piece", "params": {"name": "pendant", "label": "pendant", "seam_allowance": 0}, "inputs": {"edge_1": "pendant_e0", "edge_2": "pendant_e1", "edge_3": "pendant_e2", "edge_4": "pendant_e3", "edge_5": "pendant_e4", "internal_1": "pendant_mark_0", "internal_2": "pendant_mark_1", "grainline_1": "pendant_grainline", "cut_1": "pendant_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "pendant"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Cut the outer outline and the marked triangular opening. The short upper mark locates the hanging hole; choose its diameter and reinforce against the actual suspension method."]]}, "inputs": {}},
+  {"id": "felt_cutwork_pendant", "type": "pattern", "params": {"name": "felt-cutwork-pendant", "refuse": [[{"expr": "length <= width"}, "Length must exceed width"]]}, "inputs": {"piece_1": "pendant", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"pendant": "pendant", "pattern": "felt_cutwork_pendant"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "ba89600edb18f1554c9ea62fe612ce7c347195973971b7327806bc6d8b0a2c10"}]}
+}

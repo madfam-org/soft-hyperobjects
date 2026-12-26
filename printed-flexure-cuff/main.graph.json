@@ -1,0 +1,36 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "wrist_girth": {"default": 170},
+  "cuff_height": {"default": 60},
+  "seam_allowance": {"default": 10},
+  "wall": {"default": 2.0}
+ },
+ "derived": [
+  {"id": "y", "expr": "cuff_height * 0.33"},
+  {"id": "y_2", "expr": "cuff_height * 0.66"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "cuff_height"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_top_line", "type": "line", "params": {"start": [0, {"expr": "cuff_height"}], "end": [{"expr": "wrist_girth"}, {"expr": "cuff_height"}]}, "inputs": {}},
+  {"id": "placement_guide_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "placement_guide_top_line"}},
+  {"id": "placement_guide_join_line", "type": "line", "params": {"start": [{"expr": "wrist_girth"}, {"expr": "cuff_height"}], "end": [{"expr": "wrist_girth"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_join", "type": "edge", "params": {"name": "join"}, "inputs": {"curve_1": "placement_guide_join_line"}},
+  {"id": "placement_guide_bottom_line", "type": "line", "params": {"start": [{"expr": "wrist_girth"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "placement_guide_bottom_line"}},
+  {"id": "placement_guide_cuff_center_notch", "type": "notch", "params": {"edge": "guide", "label": "cuff center"}, "inputs": {}},
+  {"id": "placement_guide_cuff_center_notch_2", "type": "notch", "params": {"edge": "bottom", "label": "cuff center"}, "inputs": {}},
+  {"id": "placement_guide_flex_row_33", "type": "internal", "params": {"label": "flex-row-33", "points": [[0, {"expr": "y"}], [{"expr": "wrist_girth"}, {"expr": "y"}]]}, "inputs": {}},
+  {"id": "placement_guide_flex_row_66", "type": "internal", "params": {"label": "flex-row-66", "points": [[0, {"expr": "y_2"}], [{"expr": "wrist_girth"}, {"expr": "y_2"}]]}, "inputs": {}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "wrist_girth * 0.5"}, {"expr": "cuff_height * 0.15"}], "end": [{"expr": "wrist_girth * 0.5"}, {"expr": "cuff_height * 0.85"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Flexure Cuff Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_top", "edge_3": "placement_guide_join", "edge_4": "placement_guide_bottom", "notch_1": "placement_guide_cuff_center_notch", "notch_2": "placement_guide_cuff_center_notch_2", "internal_1": "placement_guide_flex_row_33", "internal_2": "placement_guide_flex_row_66", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["wrist_girth_mm", ["number", ["formula", "round(a, 1)", {"expr": "wrist_girth"}]]], ["cuff_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "cuff_height"}]]], ["wall_mm", ["number", {"expr": "wall"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "flexure band delegated to Yantra4D (notion.hardware_ref -> tpu-flexure-cuff)"]]}, "inputs": {}},
+  {"id": "printed_flexure_cuff", "type": "pattern", "params": {"name": "printed-flexure-cuff"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "printed_flexure_cuff"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "73d25bd4eae7bf0658937836f0d7bed9882a6085aa4ef1ec3881cfb5de2aabce"}]}
+}

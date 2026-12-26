@@ -1,0 +1,50 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 180},
+  "width": {"default": 32}
+ },
+ "derived": [
+  {"id": "calc", "expr": "width * 2 / 9"},
+  {"id": "calc_2", "expr": "width * 3 / 9"},
+  {"id": "calc_3", "expr": "width * 4 / 9"},
+  {"id": "calc_4", "expr": "width * 5 / 9"},
+  {"id": "calc_5", "expr": "width * 6 / 9"},
+  {"id": "calc_6", "expr": "width * 7 / 9"},
+  {"id": "calc_7", "expr": "width * 8 / 9"},
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "gy", "expr": "((0 < width ? 0 : width) + width) / 2"}
+ ],
+ "nodes": [
+  {"id": "guide_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "guide_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "guide_e0_line"}},
+  {"id": "guide_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "guide_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "guide_e1_line"}},
+  {"id": "guide_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width"}], "end": [0, {"expr": "width"}]}, "inputs": {}},
+  {"id": "guide_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "guide_e2_line"}},
+  {"id": "guide_e3_line", "type": "line", "params": {"start": [0, {"expr": "width"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "guide_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "guide_e3_line"}},
+  {"id": "guide_mark_0", "type": "internal", "params": {"label": "mark-0", "points": [[0, {"expr": "width / 9"}], [{"expr": "length"}, {"expr": "width / 9"}]]}, "inputs": {}},
+  {"id": "guide_mark_1", "type": "internal", "params": {"label": "mark-1", "points": [[0, {"expr": "calc"}], [{"expr": "length"}, {"expr": "calc"}]]}, "inputs": {}},
+  {"id": "guide_mark_2", "type": "internal", "params": {"label": "mark-2", "points": [[0, {"expr": "calc_2"}], [{"expr": "length"}, {"expr": "calc_2"}]]}, "inputs": {}},
+  {"id": "guide_mark_3", "type": "internal", "params": {"label": "mark-3", "points": [[0, {"expr": "calc_3"}], [{"expr": "length"}, {"expr": "calc_3"}]]}, "inputs": {}},
+  {"id": "guide_mark_4", "type": "internal", "params": {"label": "mark-4", "points": [[0, {"expr": "calc_4"}], [{"expr": "length"}, {"expr": "calc_4"}]]}, "inputs": {}},
+  {"id": "guide_mark_5", "type": "internal", "params": {"label": "mark-5", "points": [[0, {"expr": "calc_5"}], [{"expr": "length"}, {"expr": "calc_5"}]]}, "inputs": {}},
+  {"id": "guide_mark_6", "type": "internal", "params": {"label": "mark-6", "points": [[0, {"expr": "calc_6"}], [{"expr": "length"}, {"expr": "calc_6"}]]}, "inputs": {}},
+  {"id": "guide_mark_7", "type": "internal", "params": {"label": "mark-7", "points": [[0, {"expr": "calc_7"}], [{"expr": "length"}, {"expr": "calc_7"}]]}, "inputs": {}},
+  {"id": "guide_mark_8", "type": "internal", "params": {"label": "mark-8", "points": [[{"expr": "length * 0.1"}, 0], [{"expr": "length * 0.1"}, {"expr": "width"}]]}, "inputs": {}},
+  {"id": "guide_mark_9", "type": "internal", "params": {"label": "mark-9", "points": [[{"expr": "length * 0.9"}, 0], [{"expr": "length * 0.9"}, {"expr": "width"}]]}, "inputs": {}},
+  {"id": "guide_grainline", "type": "grainline", "params": {"start": [{"expr": "gx - span"}, {"expr": "gy"}], "end": [{"expr": "gx + span"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "guide", "type": "piece", "params": {"name": "guide", "label": "guide", "seam_allowance": 0}, "inputs": {"edge_1": "guide_e0", "edge_2": "guide_e1", "edge_3": "guide_e2", "edge_4": "guide_e3", "internal_1": "guide_mark_0", "internal_2": "guide_mark_1", "internal_3": "guide_mark_2", "internal_4": "guide_mark_3", "internal_5": "guide_mark_4", "internal_6": "guide_mark_5", "internal_7": "guide_mark_6", "internal_8": "guide_mark_7", "internal_9": "guide_mark_8", "internal_10": "guide_mark_9", "grainline_1": "guide_grainline", "cut_1": "guide_cut"}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "guide"], ["qty", 1], ["unit", "reference-guide"], ["note", "Print or transfer as a positioning reference; do not cut textile from this guide"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "non-cutting positioning guide"], ["output_role", "reference-guide"], ["material_cutting_required", false], ["warp_threads", 8], ["working_length_mm", ["number", {"expr": "length * 0.8"}]], ["warp_cut_length_mm", null], ["construction", "This non-cutting guide locates eight warp threads and two working-length stations. Measure warp allowance separately. Beads and interlacing are not rendered or solver-verified."]]}, "inputs": {}},
+  {"id": "bead_loom_warp_guide", "type": "pattern", "params": {"name": "bead-loom-warp-guide"}, "inputs": {"piece_1": "guide", "material_1": "material", "notes_1": "notes"}}
+ ],
+ "outputs": {"guide": "guide", "pattern": "bead_loom_warp_guide"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "2f0d4dd832be20f132ac740f3eaa33c9663c566983e20ac98027011de0b14f39"}]}
+}

@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "neck_girth": {"default": 400},
+  "fullness": {"default": 4.0},
+  "ruff_depth": {"default": 120},
+  "pleat_pitch": {"default": 28},
+  "pleat_depth": {"default": 22},
+  "wall": {"default": 0.9},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "band_len", "expr": "neck_girth * fullness"},
+  {"id": "calc", "expr": "band_len / pleat_pitch"},
+  {"id": "pleats", "expr": "calc % 1 < 0.5 || calc % 1 == 0.5 && (calc - calc % 1) % 2 == 0 ? calc - calc % 1 : calc - calc % 1 + 1"},
+  {"id": "calc_2", "expr": "band_len * 0.5"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [{"expr": "band_len"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_end_b_line", "type": "line", "params": {"start": [{"expr": "band_len"}, 0], "end": [{"expr": "band_len"}, {"expr": "ruff_depth"}]}, "inputs": {}},
+  {"id": "placement_guide_end_b", "type": "edge", "params": {"name": "end_b"}, "inputs": {"curve_1": "placement_guide_end_b_line"}},
+  {"id": "placement_guide_outer_line", "type": "line", "params": {"start": [{"expr": "band_len"}, {"expr": "ruff_depth"}], "end": [0, {"expr": "ruff_depth"}]}, "inputs": {}},
+  {"id": "placement_guide_outer", "type": "edge", "params": {"name": "outer"}, "inputs": {"curve_1": "placement_guide_outer_line"}},
+  {"id": "placement_guide_end_a_line", "type": "line", "params": {"start": [0, {"expr": "ruff_depth"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_end_a", "type": "edge", "params": {"name": "end_a"}, "inputs": {"curve_1": "placement_guide_end_a_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "x", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "band_len"}, {"input": "n1"}, {"expr": "pleats"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_pleat", "type": "internal_row", "params": {"label": ["text", "pleat-", ["integer", {"input": "n1"}, ""]], "points": [[{"input": "n2"}, 0], [{"input": "n2"}, {"expr": "ruff_depth"}]], "first": 1, "stop": {"expr": "pleats"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "x"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_2"}, {"expr": "ruff_depth * 0.2"}], "end": [{"expr": "calc_2"}, {"expr": "ruff_depth * 0.8"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Parametric Ruff Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_end_b", "edge_3": "placement_guide_outer", "edge_4": "placement_guide_end_a", "internal_1": "placement_guide_pleat", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 349], ["family", "am_fashion"], ["lane", 5], ["neck_opening_mm", ["number", ["formula", "round(a, 1)", {"expr": "neck_girth"}]]], ["band_len_mm", ["number", ["formula", "round(a, 1)", {"expr": "band_len"}]]], ["fullness", ["number", ["formula", "round(a, 2)", {"expr": "fullness"}]]], ["ruff_depth_mm", ["number", ["formula", "round(a, 1)", {"expr": "ruff_depth"}]]], ["pleat_pitch_mm", ["number", {"expr": "pleat_pitch"}]], ["pleat_depth_mm", ["number", {"expr": "pleat_depth"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["pleats", ["integer", {"expr": "pleats"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "pleat field delegated to Yantra4D (notion.hardware_ref -> tpu-pleat-panel)"], ["note", "the band length is DERIVED (neck girth × fullness) and floored; the pleat count is floored at 2 so it is genuinely a ruff"]]}, "inputs": {}},
+  {"id": "parametric_ruff", "type": "pattern", "params": {"name": "parametric-ruff"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "parametric_ruff"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "6bc0a02a934c81365ae77198cfec75b7a94063711ec7a546e415f2f70274ecdd"}]}
+}

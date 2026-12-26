@@ -1,0 +1,49 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "waist_girth": {"default": 780},
+  "hip_girth": {"default": 980},
+  "skirt_length": {"default": 560},
+  "hem_flare": {"default": 140},
+  "tile_size": {"default": 26},
+  "tile_gap": {"default": 8},
+  "wall": {"default": 1.4},
+  "seam_allowance": {"default": 12}
+ },
+ "derived": [
+  {"id": "waist_half", "expr": "waist_girth / 4"},
+  {"id": "calc", "expr": "hip_girth / 4"},
+  {"id": "hip_half", "expr": "waist_half > calc ? waist_half : calc"},
+  {"id": "hip_y", "expr": "skirt_length * 0.75"},
+  {"id": "hem_half", "expr": "hip_half + hem_flare"},
+  {"id": "pitch", "expr": "tile_size + tile_gap"},
+  {"id": "calc_2", "expr": "skirt_length / pitch"},
+  {"id": "rows", "expr": "calc_2 % 1 < 0.5 || calc_2 % 1 == 0.5 && (calc_2 - calc_2 % 1) % 2 == 0 ? calc_2 - calc_2 % 1 : calc_2 - calc_2 % 1 + 1"},
+  {"id": "w", "expr": "(waist_half + hem_half) / 2"},
+  {"id": "calc_3", "expr": "w * 0.4"},
+  {"id": "calc_4", "expr": "w / pitch"},
+  {"id": "cols", "expr": "calc_4 % 1 < 0.5 || calc_4 % 1 == 0.5 && (calc_4 - calc_4 % 1) % 2 == 0 ? calc_4 - calc_4 % 1 : calc_4 - calc_4 % 1 + 1"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "skirt_length"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_waist_line", "type": "line", "params": {"start": [0, {"expr": "skirt_length"}], "end": [{"expr": "waist_half"}, {"expr": "skirt_length"}]}, "inputs": {}},
+  {"id": "placement_guide_waist", "type": "edge", "params": {"name": "waist"}, "inputs": {"curve_1": "placement_guide_waist_line"}},
+  {"id": "placement_guide_side_polyline", "type": "polyline", "params": {"points": [[{"expr": "waist_half"}, {"expr": "skirt_length"}], [{"expr": "hip_half"}, {"expr": "hip_y"}], [{"expr": "hem_half"}, 0]]}, "inputs": {}},
+  {"id": "placement_guide_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "placement_guide_side_polyline"}},
+  {"id": "placement_guide_hem_line", "type": "line", "params": {"start": [{"expr": "hem_half"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_hem", "type": "edge", "params": {"name": "hem"}, "inputs": {"curve_1": "placement_guide_hem_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "skirt_length"}, {"input": "n1"}, {"expr": "rows"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_lattice_row", "type": "internal_row", "params": {"label": ["text", "lattice-row-", ["integer", {"input": "n1"}, ""]], "points": [[0, {"input": "n2"}], [{"expr": "w"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "rows"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_3"}, {"expr": "skirt_length * 0.12"}], "end": [{"expr": "calc_3"}, {"expr": "skirt_length * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "guide", "mirror": 1}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Lattice-Panel Skirt Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_waist", "edge_3": "placement_guide_side", "edge_4": "placement_guide_hem", "internal_1": "placement_guide_lattice_row", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 342], ["family", "am_fashion"], ["lane", 5], ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "w"}]]], ["panel_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "skirt_length"}]]], ["tile_size_mm", ["number", {"expr": "tile_size"}]], ["tile_gap_mm", ["number", {"expr": "tile_gap"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["field_cols", ["integer", {"expr": "cols"}]], ["field_rows", ["integer", {"expr": "rows"}]], ["waist_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "waist_half"}]]], ["hip_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "hip_half"}]]], ["hem_half_mm", ["number", ["formula", "round(a, 1)", {"expr": "hem_half"}]]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "lattice field delegated to Yantra4D (notion.hardware_ref -> tpu-lattice-panel)"], ["note", "cols/rows DERIVED from the panel and tile+gap pitch; the hem half is the larger of hip and waist so the skirt never narrows below the hip"]]}, "inputs": {}},
+  {"id": "lattice_panel_skirt", "type": "pattern", "params": {"name": "lattice-panel-skirt"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "lattice_panel_skirt"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "0cc0239b7bba1fa02a27a1c525ce94b48703fd304a29014b9257dd4e3a9adcab"}]}
+}

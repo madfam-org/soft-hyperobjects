@@ -1,0 +1,50 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "cover_width": {"default": 420},
+  "cover_height": {"default": 560},
+  "corner_radius": {"default": 60},
+  "tile_size": {"default": 30},
+  "tile_gap": {"default": 10},
+  "wall": {"default": 1.2},
+  "seam_allowance": {"default": 8}
+ },
+ "derived": [
+  {"id": "calc", "expr": "(cover_width < cover_height ? cover_width : cover_height) / 2 - 10"},
+  {"id": "r", "expr": "corner_radius < calc ? corner_radius : calc"},
+  {"id": "calc_2", "expr": "r > 1"},
+  {"id": "calc_3", "expr": "calc_2 ? r : 0"},
+  {"id": "calc_4", "expr": "cover_width - r"},
+  {"id": "calc_5", "expr": "calc_2 ? calc_4 : cover_width"},
+  {"id": "calc_6", "expr": "cover_height - r"},
+  {"id": "calc_7", "expr": "calc_2 ? calc_6 : cover_height"},
+  {"id": "pitch", "expr": "tile_size + tile_gap"},
+  {"id": "calc_8", "expr": "cover_height / pitch"},
+  {"id": "rows", "expr": "calc_8 % 1 < 0.5 || calc_8 % 1 == 0.5 && (calc_8 - calc_8 % 1) % 2 == 0 ? calc_8 - calc_8 % 1 : calc_8 - calc_8 % 1 + 1"},
+  {"id": "calc_9", "expr": "cover_width / pitch"},
+  {"id": "cols", "expr": "calc_9 % 1 < 0.5 || calc_9 % 1 == 0.5 && (calc_9 - calc_9 % 1) % 2 == 0 ? calc_9 - calc_9 % 1 : calc_9 - calc_9 % 1 + 1"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"start": [{"expr": "calc_3"}, 0], "end": [{"expr": "calc_5"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_guide_curve_through", "type": "curve_through", "params": {"start": [{"expr": "calc_4"}, 0], "end": [{"expr": "cover_width"}, {"expr": "r"}], "bulge": 0.12, "side": -1, "when": {"expr": "calc_2"}}, "inputs": {}},
+  {"id": "placement_guide_guide_line_2", "type": "line", "params": {"start": [{"expr": "cover_width"}, {"expr": "calc_3"}], "end": [{"expr": "cover_width"}, {"expr": "calc_7"}]}, "inputs": {}},
+  {"id": "placement_guide_guide_curve_through_2", "type": "curve_through", "params": {"start": [{"expr": "cover_width"}, {"expr": "calc_6"}], "end": [{"expr": "calc_4"}, {"expr": "cover_height"}], "bulge": 0.12, "side": -1, "when": {"expr": "calc_2"}}, "inputs": {}},
+  {"id": "placement_guide_guide_line_3", "type": "line", "params": {"start": [{"expr": "calc_5"}, {"expr": "cover_height"}], "end": [{"expr": "calc_3"}, {"expr": "cover_height"}]}, "inputs": {}},
+  {"id": "placement_guide_guide_curve_through_3", "type": "curve_through", "params": {"start": [{"expr": "r"}, {"expr": "cover_height"}], "end": [0, {"expr": "calc_6"}], "bulge": 0.12, "side": -1, "when": {"expr": "calc_2"}}, "inputs": {}},
+  {"id": "placement_guide_guide_line_4", "type": "line", "params": {"start": [0, {"expr": "calc_7"}], "end": [0, {"expr": "calc_3"}]}, "inputs": {}},
+  {"id": "placement_guide_guide_curve_through_4", "type": "curve_through", "params": {"start": [0, {"expr": "r"}], "end": [{"expr": "r"}, 0], "bulge": 0.12, "side": -1, "when": {"expr": "calc_2"}}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line", "curve_2": "placement_guide_guide_curve_through", "curve_3": "placement_guide_guide_line_2", "curve_4": "placement_guide_guide_curve_through_2", "curve_5": "placement_guide_guide_line_3", "curve_6": "placement_guide_guide_curve_through_3", "curve_7": "placement_guide_guide_line_4", "curve_8": "placement_guide_guide_curve_through_4"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "cover_height"}, {"input": "n1"}, {"expr": "rows"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_mesh_row", "type": "internal_row", "params": {"label": ["text", "mesh-row-", ["integer", {"input": "n1"}, ""]], "points": [[0, {"input": "n2"}], [{"expr": "cover_width"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "rows"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "cover_width * 0.5"}, {"expr": "cover_height * 0.12"}], "end": [{"expr": "cover_width * 0.5"}, {"expr": "cover_height * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Structural Mesh Overlay Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "internal_1": "placement_guide_mesh_row", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 352], ["family", "am_fashion"], ["lane", 5], ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "cover_width"}]]], ["panel_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "cover_height"}]]], ["corner_radius_mm", ["number", ["formula", "round(a, 1)", {"expr": "r"}]]], ["tile_size_mm", ["number", {"expr": "tile_size"}]], ["tile_gap_mm", ["number", {"expr": "tile_gap"}]], ["wall_mm", ["number", {"expr": "wall"}]], ["field_cols", ["integer", {"expr": "cols"}]], ["field_rows", ["integer", {"expr": "rows"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "structural mesh delegated to Yantra4D (notion.hardware_ref -> tpu-lattice-panel)"], ["note", "cols/rows DERIVED from the panel and tile+gap pitch, floored at 1; the corner radius is clamped below half the smaller dimension so corners never cross"]]}, "inputs": {}},
+  {"id": "printed_mesh_overlay", "type": "pattern", "params": {"name": "printed-mesh-overlay"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "printed_mesh_overlay"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "e02e7eeb923612585a044ce6295a18002dbaee70ede8328d5c5c8d5d750d1954"}]}
+}

@@ -1,0 +1,40 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "length": {"default": 180},
+  "width": {"default": 35}
+ },
+ "derived": [
+  {"id": "xmin", "expr": "0 < length ? 0 : length"},
+  {"id": "gx", "expr": "(xmin + length) / 2"},
+  {"id": "span", "expr": "(length - xmin) * 0.1"},
+  {"id": "calc", "expr": "gx - span"},
+  {"id": "gy", "expr": "((0 < width ? 0 : width) + width) / 2"},
+  {"id": "calc_2", "expr": "gx + span"}
+ ],
+ "nodes": [
+  {"id": "outer_e0_line", "type": "line", "params": {"end": [{"expr": "length"}, 0]}, "inputs": {}},
+  {"id": "outer_e0", "type": "edge", "params": {"name": "e0"}, "inputs": {"curve_1": "outer_e0_line"}},
+  {"id": "outer_e1_line", "type": "line", "params": {"start": [{"expr": "length"}, 0], "end": [{"expr": "length"}, {"expr": "width"}]}, "inputs": {}},
+  {"id": "outer_e1", "type": "edge", "params": {"name": "e1"}, "inputs": {"curve_1": "outer_e1_line"}},
+  {"id": "outer_e2_line", "type": "line", "params": {"start": [{"expr": "length"}, {"expr": "width"}], "end": [0, {"expr": "width"}]}, "inputs": {}},
+  {"id": "outer_e2", "type": "edge", "params": {"name": "e2"}, "inputs": {"curve_1": "outer_e2_line"}},
+  {"id": "outer_e3_line", "type": "line", "params": {"start": [0, {"expr": "width"}], "end": [0, 0]}, "inputs": {}},
+  {"id": "outer_e3", "type": "edge", "params": {"name": "e3"}, "inputs": {"curve_1": "outer_e3_line"}},
+  {"id": "outer_grainline", "type": "grainline", "params": {"start": [{"expr": "calc"}, {"expr": "gy"}], "end": [{"expr": "calc_2"}, {"expr": "gy"}]}, "inputs": {}},
+  {"id": "outer_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "outer", "type": "piece", "params": {"name": "outer", "label": "outer", "seam_allowance": 3}, "inputs": {"edge_1": "outer_e0", "edge_2": "outer_e1", "edge_3": "outer_e2", "edge_4": "outer_e3", "grainline_1": "outer_grainline", "cut_1": "outer_cut"}},
+  {"id": "lining", "type": "piece", "params": {"name": "lining", "label": "lining", "seam_allowance": 3}, "inputs": {"edge_1": "outer_e0", "edge_2": "outer_e1", "edge_3": "outer_e2", "edge_4": "outer_e3", "grainline_1": "outer_grainline", "cut_1": "outer_cut"}},
+  {"id": "seam", "type": "seam", "params": {"side_a": [["outer", "e0"]], "side_b": [["lining", "e0"]]}, "inputs": {}},
+  {"id": "seam_2", "type": "seam", "params": {"side_a": [["outer", "e1"]], "side_b": [["lining", "e1"]]}, "inputs": {}},
+  {"id": "seam_3", "type": "seam", "params": {"side_a": [["outer", "e2"]], "side_b": [["lining", "e2"]]}, "inputs": {}},
+  {"id": "material", "type": "material", "params": {"line": ["object", ["item", "outer"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "material_2", "type": "material", "params": {"line": ["object", ["item", "lining"], ["qty", 1], ["unit", "count"], ["note", "Cut in selected textile; physical making unqualified"]]}, "inputs": {}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["length_mm", ["number", {"expr": "length"}]], ["width_mm", ["number", {"expr": "width"}]], ["making_qualified", false], ["representation", "native flat pattern or construction guide"], ["construction", "Cut an outer and lining. Join three corresponding edges, turn through the fourth, then finish that opening. Closure and decorative attachments are separately specified."], ["dispatch", ["object", ["target_piece", "pattern"], ["scope", "full-set"], ["full_set_seams_verified", 3], ["exported_seams", 3], ["cross_piece_seams_excluded", 0], ["bom_scope", "full-assembly"]]]]}, "inputs": {}},
+  {"id": "textile_cuff_shell", "type": "pattern", "params": {"name": "textile-cuff-shell"}, "inputs": {"piece_1": "outer", "piece_2": "lining", "seam_1": "seam", "seam_2": "seam_2", "seam_3": "seam_3", "material_1": "material", "material_2": "material_2", "notes_1": "notes"}}
+ ],
+ "outputs": {"outer": "outer", "lining": "lining", "pattern": "textile_cuff_shell"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "7e703f1dbfe0d74a252d66aa4aee5f5421a66054aa9819696f4238776fc5acf9"}]}
+}

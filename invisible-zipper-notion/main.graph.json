@@ -1,0 +1,46 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "zipper_length": {"default": 560},
+  "tape_width": {"default": 24},
+  "coil_dia": {"default": 4},
+  "end_margin": {"default": 30},
+  "cross_seam": {"default": 0}
+ },
+ "derived": [
+  {"id": "run_length", "expr": "zipper_length + 2 * end_margin"},
+  {"id": "stitch_offset", "expr": "coil_dia / 2"},
+  {"id": "strip_width", "expr": "tape_width + stitch_offset"},
+  {"id": "cross_seam_2", "expr": "cross_seam < zipper_length ? cross_seam : zipper_length"},
+  {"id": "y", "expr": "end_margin + zipper_length - cross_seam_2"},
+  {"id": "calc", "expr": "cross_seam_2 > 0"},
+  {"id": "calc_2", "expr": "strip_width * 0.8"}
+ ],
+ "nodes": [
+  {"id": "installation_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "run_length"}]}, "inputs": {}},
+  {"id": "installation_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "installation_guide_guide_line"}},
+  {"id": "installation_guide_top_line", "type": "line", "params": {"start": [0, {"expr": "run_length"}], "end": [{"expr": "strip_width"}, {"expr": "run_length"}]}, "inputs": {}},
+  {"id": "installation_guide_top", "type": "edge", "params": {"name": "top"}, "inputs": {"curve_1": "installation_guide_top_line"}},
+  {"id": "installation_guide_outer_line", "type": "line", "params": {"start": [{"expr": "strip_width"}, {"expr": "run_length"}], "end": [{"expr": "strip_width"}, 0]}, "inputs": {}},
+  {"id": "installation_guide_outer", "type": "edge", "params": {"name": "outer"}, "inputs": {"curve_1": "installation_guide_outer_line"}},
+  {"id": "installation_guide_bottom_line", "type": "line", "params": {"start": [{"expr": "strip_width"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "installation_guide_bottom", "type": "edge", "params": {"name": "bottom"}, "inputs": {"curve_1": "installation_guide_bottom_line"}},
+  {"id": "installation_guide_top_stop_notch", "type": "notch", "params": {"edge": "guide", "at": {"expr": "(end_margin + zipper_length) / run_length"}, "label": "top stop"}, "inputs": {}},
+  {"id": "installation_guide_bottom_stop_notch", "type": "notch", "params": {"edge": "guide", "at": {"expr": "end_margin / run_length"}, "label": "bottom stop"}, "inputs": {}},
+  {"id": "installation_guide_cross_seam_notch", "type": "notch", "params": {"edge": "guide", "at": {"expr": "y / run_length"}, "label": "cross seam", "when": {"expr": "calc"}}, "inputs": {}},
+  {"id": "installation_guide_stitch_line", "type": "internal", "params": {"label": "stitch-line", "points": [[{"expr": "stitch_offset"}, 0], [{"expr": "stitch_offset"}, {"expr": "run_length"}]]}, "inputs": {}},
+  {"id": "installation_guide_tape_edge", "type": "internal", "params": {"label": "tape-edge", "points": [[{"expr": "strip_width"}, 0], [{"expr": "strip_width"}, {"expr": "run_length"}]]}, "inputs": {}},
+  {"id": "installation_guide_top_stop", "type": "internal", "params": {"label": "top-stop", "kind": "drill", "points": [[0, {"expr": "end_margin + zipper_length"}], [{"expr": "strip_width"}, {"expr": "end_margin + zipper_length"}]]}, "inputs": {}},
+  {"id": "installation_guide_bottom_stop", "type": "internal", "params": {"label": "bottom-stop", "kind": "drill", "points": [[0, {"expr": "end_margin"}], [{"expr": "strip_width"}, {"expr": "end_margin"}]]}, "inputs": {}},
+  {"id": "installation_guide_cross_seam", "type": "internal", "params": {"label": "cross-seam", "points": [[0, {"expr": "y"}], [{"expr": "strip_width"}, {"expr": "y"}]], "when": {"expr": "calc"}}, "inputs": {}},
+  {"id": "installation_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_2"}, {"expr": "run_length * 0.15"}], "end": [{"expr": "calc_2"}, {"expr": "run_length * 0.85"}]}, "inputs": {}},
+  {"id": "installation_guide_cut", "type": "cut", "params": {}, "inputs": {}},
+  {"id": "installation_guide", "type": "piece", "params": {"name": "installation-guide", "label": "Invisible Zipper Installation Guide", "seam_allowance": 0}, "inputs": {"edge_1": "installation_guide_guide", "edge_2": "installation_guide_top", "edge_3": "installation_guide_outer", "edge_4": "installation_guide_bottom", "notch_1": "installation_guide_top_stop_notch", "notch_2": "installation_guide_bottom_stop_notch", "notch_3": "installation_guide_cross_seam_notch", "internal_1": "installation_guide_stitch_line", "internal_2": "installation_guide_tape_edge", "internal_3": "installation_guide_top_stop", "internal_4": "installation_guide_bottom_stop", "internal_5": "installation_guide_cross_seam", "grainline_1": "installation_guide_grainline", "cut_1": "installation_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["zipper_length_mm", ["number", ["formula", "round(a, 1)", {"expr": "zipper_length"}]]], ["tape_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "tape_width"}]]], ["stitch_offset_mm", ["number", ["formula", "round(a, 2)", {"expr": "stitch_offset"}]]], ["guide_run_mm", ["number", ["formula", "round(a, 1)", {"expr": "run_length"}]]], ["cross_seam_mm", ["choose", {"expr": "calc"}, ["number", ["formula", "round(a, 1)", {"expr": "cross_seam_2"}]], null]], ["hardware", "solid geometry delegated to Yantra4D (see manifest notion.hardware_ref -> invisible-zipper)"]]}, "inputs": {}},
+  {"id": "invisible_zipper_notion", "type": "pattern", "params": {"name": "invisible-zipper-notion"}, "inputs": {"piece_1": "installation_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"installation-guide": "installation_guide", "pattern": "invisible_zipper_notion"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "52a69ce3e9247951bf8809aa4144a1357bb0eeb759e65a03666437cd5bb20004"}]}
+}

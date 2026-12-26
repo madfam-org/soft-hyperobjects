@@ -1,0 +1,46 @@
+{
+ "version": "1.2",
+ "kernel": "soft",
+ "units": "mm",
+ "parameters": {
+  "bust_girth": {"default": 920},
+  "top_length": {"default": 560},
+  "drape_ease": {"default": 200},
+  "ring_id": {"default": 10},
+  "wire_d": {"default": 2.4},
+  "clearance": {"default": 0.4},
+  "seam_allowance": {"default": 10}
+ },
+ "derived": [
+  {"id": "w", "expr": "bust_girth / 4 + drape_ease / 2"},
+  {"id": "calc", "expr": "w * 0.7"},
+  {"id": "pitch", "expr": "ring_id + wire_d"},
+  {"id": "calc_2", "expr": "top_length / pitch"},
+  {"id": "rows", "expr": "calc_2 % 1 < 0.5 || calc_2 % 1 == 0.5 && (calc_2 - calc_2 % 1) % 2 == 0 ? calc_2 - calc_2 % 1 : calc_2 - calc_2 % 1 + 1"},
+  {"id": "calc_3", "expr": "w * 0.5"},
+  {"id": "calc_4", "expr": "w / pitch"},
+  {"id": "cols", "expr": "calc_4 % 1 < 0.5 || calc_4 % 1 == 0.5 && (calc_4 - calc_4 % 1) % 2 == 0 ? calc_4 - calc_4 % 1 : calc_4 - calc_4 % 1 + 1"}
+ ],
+ "nodes": [
+  {"id": "placement_guide_guide_line", "type": "line", "params": {"end": [0, {"expr": "top_length"}]}, "inputs": {}},
+  {"id": "placement_guide_guide", "type": "edge", "params": {"name": "guide"}, "inputs": {"curve_1": "placement_guide_guide_line"}},
+  {"id": "placement_guide_shoulder_line", "type": "line", "params": {"start": [0, {"expr": "top_length"}], "end": [{"expr": "calc"}, {"expr": "top_length"}]}, "inputs": {}},
+  {"id": "placement_guide_shoulder", "type": "edge", "params": {"name": "shoulder"}, "inputs": {"curve_1": "placement_guide_shoulder_line"}},
+  {"id": "placement_guide_armhole_curve_through", "type": "curve_through", "params": {"start": [{"expr": "calc"}, {"expr": "top_length"}], "end": [{"expr": "w"}, {"expr": "top_length * 0.6"}], "bulge": 0.16}, "inputs": {}},
+  {"id": "placement_guide_armhole", "type": "edge", "params": {"name": "armhole"}, "inputs": {"curve_1": "placement_guide_armhole_curve_through"}},
+  {"id": "placement_guide_side_line", "type": "line", "params": {"start": [{"expr": "w"}, {"expr": "top_length * 0.6"}], "end": [{"expr": "w"}, 0]}, "inputs": {}},
+  {"id": "placement_guide_side", "type": "edge", "params": {"name": "side"}, "inputs": {"curve_1": "placement_guide_side_line"}},
+  {"id": "placement_guide_hem_line", "type": "line", "params": {"start": [{"expr": "w"}, 0], "end": [0, 0]}, "inputs": {}},
+  {"id": "placement_guide_hem", "type": "edge", "params": {"name": "hem"}, "inputs": {"curve_1": "placement_guide_hem_line"}},
+  {"id": "unknown", "type": "unknown", "params": {}, "inputs": {}},
+  {"id": "y", "type": "value", "params": {"value": ["formula", "a * b / c", {"expr": "top_length"}, {"input": "n1"}, {"expr": "rows"}]}, "inputs": {"n1": "unknown"}},
+  {"id": "placement_guide_ring_row", "type": "internal_row", "params": {"label": ["text", "ring-row-", ["integer", {"input": "n1"}, ""]], "points": [[0, {"input": "n2"}], [{"expr": "w"}, {"input": "n2"}]], "first": 1, "stop": {"expr": "rows"}}, "inputs": {"unknown": "unknown", "n1": "unknown", "n2": "y"}},
+  {"id": "placement_guide_grainline", "type": "grainline", "params": {"start": [{"expr": "calc_3"}, {"expr": "top_length * 0.12"}], "end": [{"expr": "calc_3"}, {"expr": "top_length * 0.88"}]}, "inputs": {}},
+  {"id": "placement_guide_cut", "type": "cut", "params": {"on_fold": 1, "fold_edge": "guide", "mirror": 1}, "inputs": {}},
+  {"id": "placement_guide", "type": "piece", "params": {"name": "placement-guide", "label": "Chainmail Drape Placement Guide", "seam_allowance": {"expr": "seam_allowance"}}, "inputs": {"edge_1": "placement_guide_guide", "edge_2": "placement_guide_shoulder", "edge_3": "placement_guide_armhole", "edge_4": "placement_guide_side", "edge_5": "placement_guide_hem", "internal_1": "placement_guide_ring_row", "grainline_1": "placement_guide_grainline", "cut_1": "placement_guide_cut"}},
+  {"id": "notes", "type": "notes", "params": {"entries": ["object", ["fc400_rank", 347], ["family", "am_fashion"], ["lane", 5], ["panel_width_mm", ["number", ["formula", "round(a, 1)", {"expr": "w"}]]], ["panel_height_mm", ["number", ["formula", "round(a, 1)", {"expr": "top_length"}]]], ["ring_id_mm", ["number", {"expr": "ring_id"}]], ["wire_d_mm", ["number", {"expr": "wire_d"}]], ["clearance_mm", ["number", {"expr": "clearance"}]], ["field_cols", ["integer", {"expr": "cols"}]], ["field_rows", ["integer", {"expr": "rows"}]], ["seam_allowance_mm", ["number", {"expr": "seam_allowance"}]], ["fabric", "tpu-panel-impreso (Bambu TPU 95A)"], ["hardware", "chainmail field delegated to Yantra4D (notion.hardware_ref -> tpu-chainmail-panel)"], ["note", "cols/rows DERIVED from the panel and ring pitch (ring_id + wire_d), floored at 1; the panel width includes the drape ease for the pooling fall"]]}, "inputs": {}},
+  {"id": "chainmail_drape_top", "type": "pattern", "params": {"name": "chainmail-drape-top"}, "inputs": {"piece_1": "placement_guide", "notes_1": "notes"}}
+ ],
+ "outputs": {"placement-guide": "placement_guide", "pattern": "chainmail_drape_top"},
+ "provenance": {"authored": "generated", "generator": {"name": "soft-convert", "version": "1.0.0"}, "sources": [{"path": "main.py", "role": "oracle", "sha256": "cc68c33d7860859e18a7c3489d107a8b79a1cdcf47d357488f9e724dfa1923db"}]}
+}
