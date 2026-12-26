@@ -38,6 +38,8 @@ the shell length instead of 79.92 mm. Its tie grows from 387.61 mm to 396.93 mm.
 The lining and pocket stay the same. Re-export the whole set so the pieces and
 material quantities agree. The default 240 mm roll with 5 mm batting is unchanged.
 
+![Before and after measuring the complete 300 mm lining on the Long necklaces preset. The shell gains 8.09 mm and the tie gains 9.32 mm.](lining-comparison.png)
+
 ## Construction notes
 
 Quilt the batting to the lining before attaching the pocket band, so the compartment
