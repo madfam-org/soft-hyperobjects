@@ -5,13 +5,12 @@ Merino ski base-layer set — Fashion Cabinet Garment Cartridge
 A two-piece merino base-layer set for skiing: a long-sleeve crew top and full-length leggings in
 fine merino jersey, cut at slight negative ease so they sit as a warm second skin under a shell,
 with flatlock seams so nothing chafes under load all day. One cartridge, two garments — a `top`
-mode and a `bottom` mode selected by the `garment` parameter.
+mode and a `bottom` mode selected by the `target_piece` parameter.
 
 Two real decisions:
 
-  1. TWO GARMENTS, ONE SOLVER. The `garment` parameter switches the assembled pieces between the
-     crew top (front, back, sleeve) and the leggings (leg front, leg back); the measurements and
-     the negative-ease solver are shared, so a set drafted together fits together.
+  1. TWO GARMENTS, ONE SOLVER. Set `target_piece` to `top` for the front, back and sleeve or
+     `bottom` for the leg fronts and backs. Both drafts use the same negative ease setting.
 
   2. NEGATIVE EASE + SHARED SEAMS. The top's shoulders are congruent front-to-back; the leggings'
      front and back share ONE crotch so the leg cannot twist. Nothing is clamped negative.
@@ -33,7 +32,8 @@ def PARAM(getter, default):
         return default
 
 
-target_piece = str(PARAM(lambda: target_piece, "top"))     # top|bottom (the mode selector)
+target_piece = str(PARAM(lambda: target_piece, "top"))
+# Older standalone scripts may still pass an explicit garment override.
 garment = str(PARAM(lambda: garment, target_piece if target_piece in ("top", "bottom") else "top"))
 
 chest_girth = float(PARAM(lambda: chest_girth, 960.0))

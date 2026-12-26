@@ -16,8 +16,20 @@ fit — any slack traps cold air, any tight seam becomes a hot spot by afternoon
 
 ## Modes and pieces
 
-- **`top`**: `top_front` (crew, on fold) + `top_back` (on fold) + `top_sleeve` (cut 2).
-- **`bottom`**: `leg_front` (cut 2) + `leg_back` (cut 2).
+Use **Construction → Garment** to choose what to draft. Export each garment separately.
+
+![Crew top front, back and sleeve beside the leggings front and back, drawn at the same scale with default measurements](garment-selector.png)
+
+- **Crew top** (`target_piece=top`, the default) uses chest girth, top length, sleeve
+  length and bicep girth. Cut `top_front` and `top_back` on the fold and cut two
+  sleeves (`top_sleeve`).
+- **Leggings** (`target_piece=bottom`) uses waist girth, hip girth, outseam and ankle
+  girth. Cut one mirrored pair each of `leg_front` and `leg_back`.
+
+Both garments use the same negative ease and seam allowance settings. Check
+`metadata.solver.garment` in the JSON export to see which garment was drafted.
+Older direct calls to the script can still supply `garment`, which takes precedence
+if both names are supplied. Use only `target_piece` with the manifest.
 
 ## The seam that solves
 

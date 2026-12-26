@@ -160,6 +160,38 @@
   ],
   "parameters": [
     {
+      "id": "target_piece",
+      "type": "select",
+      "group": "construction",
+      "default": "top",
+      "label": {
+        "en": "Garment",
+        "es": "Prenda",
+        "fr": "Vêtement",
+        "pt": "Peça"
+      },
+      "options": [
+        {
+          "value": "top",
+          "label": {
+            "en": "Crew top",
+            "es": "Playera de cuello redondo",
+            "fr": "Haut ras-du-cou",
+            "pt": "Camiseta de gola redonda"
+          }
+        },
+        {
+          "value": "bottom",
+          "label": {
+            "en": "Leggings",
+            "es": "Mallas",
+            "fr": "Collant",
+            "pt": "Legging"
+          }
+        }
+      ]
+    },
+    {
       "id": "chest_girth",
       "type": "slider",
       "group": "body",
