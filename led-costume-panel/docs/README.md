@@ -37,3 +37,5 @@ limit and the pocket warning separately.
 
 ## Provenance
 Original draft for Fashion Cabinet. `CERN-OHL-W-2.0`.
+
+![Nominal lane markings at three widths with a crowded layout and the panel warnings](placement-comparison.png)
