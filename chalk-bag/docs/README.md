@@ -21,6 +21,19 @@ Le sac à magnésie du grimpeur : un cylindre rigide doublé de polaire porté a
 
 > Un sac à magnésie que chacun peut coudre dans des chutes de tissu technique et de polaire, fermé par un arrêt de cordon imprimable, garde un accessoire d'escalade durable hors du cycle du matériel jetable et entre les mains de qui s'en sert.
 
+## Drawcord casing
+
+The casing uses the larger of the requested `casing_depth` and three times
+`cord_dia`, following the minimum in the manifest. The mouth allowance and
+the casing line move together. The finished wall height and cuff seam stay
+fixed.
+
+For a 22 mm casing, a 4 mm cord leaves the pattern unchanged. An 8 mm cord
+requires a 24 mm casing. The manifest still warns about a shallow
+request. The wall label shows the revised depth and the JSON summary records
+`requested_casing_mm` and `effective_casing_mm` under `solved` when the depth
+increases. These dimensions describe the draft only.
+
 ## Pieces
 | Piece | Cut | Notes |
 |---|---|---|
