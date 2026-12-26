@@ -27,3 +27,5 @@ tack or socket separately against the actual hardware.
 
 ## Provenance
 Original draft for Fashion Cabinet. `CERN-OHL-W-2.0`.
+
+![The fixed centres with 10, 17 and 28 mm nominal button head outlines](placement-comparison.png)
