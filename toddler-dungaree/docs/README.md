@@ -24,6 +24,24 @@ Drafted from `bodies/child-6y`. `QUARTER_WAIST` is the hip quarter less a token
 `back_rise`, the back fork deeper); the bib comes from the chest, clamped to the
 waist; the hem is deep to let down as the child grows.
 
+## Leg dimensions and review limits
+
+Both legs use the hem as zero. `inside_leg` sets the vertical distance from
+the hem to the crotch point. The front and back rises start there. The two
+side seams end at the same height, with the centre back 30 mm higher.
+
+At the defaults the crotch sits 340 mm above the hem and each side seam is
+540 mm long. The two sloping inseams each measure 360.79 mm. Earlier drafts
+placed the crotch points at waist height, so the leg outlines crossed. The
+default fabric estimate rises from 210 mm to 420 mm on 1500 mm cloth.
+Regenerate the pattern and check the layout before estimating yardage.
+
+**Draft for review.** The original knee-patch rectangle is a placement
+mark and can extend outside the leg, including at the defaults. Do not
+use it as a patch cutting template. A patternmaker still needs to review
+patch position and size, child fit and the finished garment. The bib
+remains chest-derived. Changing `bib_width` alone does not resize it.
+
 ## What is actually solved (not assumed)
 
 ### 1. The strap cut to a MEASURED path, buckle travel centred
