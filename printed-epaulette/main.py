@@ -29,7 +29,7 @@ seam_allowance = float(PARAM(lambda: seam_allowance, 10.0))
 
 shoulder_len = max(60.0, min(shoulder_len, 260.0))
 wide_w = max(20.0, min(wide_w, 120.0))
-narrow_w = max(15.0, min(narrow_w, 120.0))
+narrow_w = max(15.0, min(narrow_w, wide_w))
 seam_allowance = max(0.0, min(seam_allowance, 25.0))
 
 GW = max(10.0, float(wide_w))
@@ -44,9 +44,19 @@ def build():
         fc.Edge("side",   [fc.Line(tr, br)]),
         fc.Edge("bottom", [fc.Line(br, origin)]),
     ]
+    # Transfer the centred epaulette-board taper onto the rectangular guide.
+    # At equal widths the existing edges already mark both sides.
+    inset = (GW - narrow_w) / 2.0
+    marks = []
+    if inset > 0.0:
+        marks = [
+            fc.Internal("board-left", [origin, fc.P(inset, GH)], kind="marking"),
+            fc.Internal("board-right", [br, fc.P(GW - inset, GH)], kind="marking"),
+        ]
     piece = fc.Piece(
         "placement-guide", edges,
         seam_allowance=float(seam_allowance),
+        internals=marks,
         grainline=fc.Grainline(fc.P(GW * 0.5, GH * 0.15), fc.P(GW * 0.5, GH * 0.85)),
         cut=fc.CutSpec(quantity=1),
         label="Printed Epaulette Placement Guide",
@@ -55,6 +65,7 @@ def build():
     pattern.add(piece)
     pattern.metadata = {
         "guide_w_mm": round(GW, 1), "guide_h_mm": round(GH, 1),
+        "collar_w_mm": round(narrow_w, 1),
         "hardware": "printed part delegated to Yantra4D "
                     "(notion.hardware_ref -> epaulette-board)",
     }
