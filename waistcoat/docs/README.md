@@ -110,3 +110,5 @@ delanteros; espalda y forro en satén.*
 
 Official visualizer and configurator: Fashion Cabinet ·
 Visualizador y configurador oficial: Fashion Cabinet
+
+![Revised back-neck allowance follows one cut edge while retaining the original 86.70 mm seam](outline-comparison.png)
